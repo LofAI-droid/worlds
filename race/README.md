@@ -32,28 +32,35 @@ Nog in opbouw: hier staan voorlopig de sfeerbeelden en de afspraken over de sett
 
 ## Racers
 
-Twee wezens uit Tripo AI, teruggebracht van ~300k naar ~42k driehoeken en Draco-gecomprimeerd
-(met `gltf-transform weld`, `simplify --ratio 0.14` en `draco`).
+Twee wezens uit Tripo AI, Draco-gecomprimeerd. De watermeloen is teruggebracht van ~300k naar ~42k
+driehoeken (`gltf-transform weld`, `simplify --ratio 0.14`, `draco`); de boomstronk is de geriggede
+export uit Tripo (~19k driehoeken).
 
 | Bestand | Figuur | Grootte | Afmetingen (b × h × l) |
 |---|---|---|---|
 | `watermeloen.glb` | watermeloenkrab met ogen op steeltjes, scharen en een vinnenstaart | 0,55 MB | 1,25 × 1,28 × 1,60 m |
-| `boomstronk.glb` | boomstronk op vier poten met één geel oog en takjes op het hoofd | 0,43 MB | 1,32 × 1,50 × 0,99 m |
+| `boomstronk.glb` | boomstronk op vier poten met één geel oog en takjes op het hoofd, **met skelet** | 0,68 MB | 1,32 × 1,50 × 0,99 m |
 
 ![Watermeloen](referentie/racer-watermeloen.png)
 ![Boomstronk](referentie/racer-boomstronk.png)
+![Boomstronk met gebogen botten (test van het skelet)](referentie/racer-boomstronk-skelet.png)
 
 - Eén mesh en één PBR-materiaal per figuur (kleur-, normal- en metallic/roughness-textuur, JPG).
-- Geen skelet en geen animaties.
+- Geen animaties.
+- **Watermeloen**: geen skelet.
+- **Boomstronk**: skelet (`SkinnedMesh`) met 34 botten onder de rootnode `boomstronk`: `tripo::Root`,
+  `tripo::Spine_0`, een hoofdketting `tripo::Head_0…4` met de takjes, en per poot een ketting
+  `tripo::<n>_Left_Limb_0…4` / `tripo::<n>_Right_Limb_0…4` (een paar botten heten enkel `bone_<n>`).
 - Voeten op y = 0, gecentreerd rond x = z = 0, het gezicht kijkt naar **+z**.
-- **Schaal in meter, al in de mesh ingebakken**: de watermeloen ×1,6 (1,6 m lang), de boomstronk ×1,5
-  (1,5 m hoog), zodat ze ongeveer even groot zijn als de karts op de sfeerbeelden. In de viewer op schaal 1 laden.
+- **Schaal in meter, al in het bestand**: de watermeloen ×1,6 (1,6 m lang, ingebakken in de mesh), de
+  boomstronk ×1,5 (1,5 m hoog, als schaal op de rootnode omdat het een skelet heeft), zodat ze ongeveer even groot zijn als de karts op de sfeerbeelden. In de viewer op schaal 1 laden.
 - Laden in three.js vraagt een `DRACOLoader`.
 
 ### Beweging
 
-De racers kruipen of huppelen zelf over het parcours. Omdat er geen skelet is, komt alle beweging
-van het hele figuur. Meer is voorlopig niet nodig.
+De racers kruipen of huppelen zelf over het parcours. Voorlopig komt alle beweging van het hele
+figuur: wiebelen, stuiteren en kantelen. Meer is nu niet nodig. Het skelet van de boomstronk laat later
+toe om de poten en takjes mee te laten bewegen.
 
 - **Watermeloen**: kruipt laag over de grond met snel wiebelen van links naar rechts, en kantelt in de bochten.
 - **Boomstronk**: huppelt in sprongetjes (stuiteren op en neer), en kantelt licht voorover bij het vertrekken
