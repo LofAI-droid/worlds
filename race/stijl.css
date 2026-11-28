@@ -1,0 +1,91 @@
+:root {
+  color-scheme: dark;
+  --hout: #3b2a1a;
+  --hout-licht: #6b4a2b;
+  --perkament: #f1e2bf;
+  --inkt: #2a1d10;
+  --mos: #7fbf5a;
+  --gloed: #8dff6a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2a17; color: var(--perkament);
+  font-family: "Georgia", "Times New Roman", serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas { display: block; }
+kbd { display: inline-block; min-width: 1.6em; padding: 0 .35em; border: 1px solid #8a6a45; border-bottom-width: 2px;
+  border-radius: 4px; background: #2b1f13; color: var(--perkament); font: 600 .85em system-ui, sans-serif; text-align: center; }
+
+.scherm { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px;
+  background: radial-gradient(ellipse at center, rgba(20,30,12,.55), rgba(10,14,6,.85)); z-index: 10; }
+.scherm[hidden] { display: none; }
+.kaart { width: min(720px, 100%); max-height: 100%; overflow: auto; padding: 22px 24px; border-radius: 10px;
+  background: linear-gradient(#f3e6c6, #e2cfa3); color: var(--inkt);
+  border: 6px solid var(--hout-licht); box-shadow: 0 0 0 3px var(--hout), 0 20px 50px rgba(0,0,0,.6); text-align: center; }
+.kaart h1 { margin: 0 0 4px; font-size: clamp(1.6rem, 5vw, 2.6rem); letter-spacing: .02em; color: #3a2510; }
+.sub { margin: 0 0 16px; font-style: italic; }
+#keuze { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.racer { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; cursor: pointer;
+  border: 3px solid #a07a4c; border-radius: 8px; background: #2a3a1f; color: var(--perkament); font: inherit; transition: transform .15s, border-color .15s; }
+.racer:hover:not(:disabled), .racer:focus-visible { transform: translateY(-2px); border-color: var(--gloed); outline: none; }
+.racer.gekozen { border-color: var(--gloed); box-shadow: 0 0 0 3px rgba(141,255,106,.45), 0 0 24px rgba(141,255,106,.5); transform: translateY(-2px); }
+.pad-hint { margin: 10px 0 0; font: .82rem system-ui, sans-serif; opacity: .75; }
+.pad-hint.aan { opacity: 1; font-weight: 600; color: #2f5a1c; }
+.pad-uitleg { margin: 12px 0 0; font: .8rem system-ui, sans-serif; }
+.racer:disabled { opacity: .5; cursor: wait; }
+.racer .beeld { width: 100%; aspect-ratio: 1; background-size: 300% 100%; background-position: 0 0; background-color: #10160c; border-radius: 4px; }
+.racer b { font-size: 1.15rem; }
+.racer small { opacity: .8; font-size: .8rem; }
+.uitleg { margin: 0; padding: 0; list-style: none; font: .85rem/1.9 system-ui, sans-serif; }
+#laden { margin: 8px 0 0; font: italic .85rem system-ui, sans-serif; }
+.knop { margin: 14px 6px 0; padding: 10px 22px; border: 0; border-radius: 6px; cursor: pointer; font: 600 1rem system-ui, sans-serif;
+  background: #3e6b26; color: #fff; box-shadow: 0 3px 0 #23421a; }
+.knop.zacht { background: #7a5a36; box-shadow: 0 3px 0 #4e3720; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; font-family: system-ui, sans-serif; }
+#hud[hidden] { display: none; }
+#stand, #tijd { position: absolute; top: 14px; padding: 6px 14px; border-radius: 8px; background: rgba(40,28,15,.75);
+  border: 2px solid #8a6a45; text-shadow: 0 1px 2px #000; }
+#stand { left: 16px; font-size: 1.1rem; } #stand b { font-size: 2rem; margin-right: 4px; }
+#tijd { right: 16px; font: 600 1.4rem ui-monospace, monospace; }
+#boost { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 20px;
+  background: rgba(60,160,40,.85); color: #fff; font-weight: 700; box-shadow: 0 0 20px var(--gloed); }
+#boost[hidden] { display: none; }
+#voortgang { position: absolute; left: 50%; bottom: 18px; width: min(520px, calc(100% - 32px)); height: 22px; transform: translateX(-50%); }
+#voortgang .baan { position: absolute; left: 0; right: 18px; top: 9px; height: 5px; border-radius: 3px; background: rgba(241,226,191,.55); }
+#voortgang .vlag { position: absolute; right: -4px; top: -2px; }
+.stip { position: absolute; top: 3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid #fff; }
+#stip-speler { z-index: 2; box-shadow: 0 0 8px #fff; }
+
+#stuk { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none; padding: 8px 26px;
+  background: linear-gradient(#c9a777, #a7814f); color: var(--inkt); border: 4px solid var(--hout); border-radius: 4px;
+  font-size: clamp(1rem, 3.5vw, 1.6rem); white-space: nowrap; opacity: 0; transition: opacity .6s; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+#stuk.zicht { opacity: 1; }
+#aftellen { position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%); z-index: 6; pointer-events: none;
+  font: 800 clamp(4rem, 16vw, 9rem) system-ui, sans-serif; color: #fff; text-shadow: 0 0 30px var(--gloed), 0 4px 0 #2d4a1c; }
+
+#touch { position: fixed; inset: auto 0 52px 0; display: flex; justify-content: space-between; padding: 0 16px; z-index: 7; }
+#touch[hidden] { display: none; }
+#touch > div { display: flex; gap: 12px; }
+#touch button { width: 72px; height: 72px; border-radius: 50%; border: 3px solid rgba(241,226,191,.7); background: rgba(40,28,15,.55);
+  color: var(--perkament); font: 700 1.2rem system-ui, sans-serif; }
+#touch button.gas { width: 86px; height: 86px; background: rgba(62,107,38,.7); }
+#touch button.aan { background: rgba(141,255,106,.45); }
+
+/* ---------- radio: ingeklapt blijft de Spotify-speler spelen ---------- */
+.radio { position: fixed; top: 66px; right: 16px; width: min(340px, calc(100vw - 32px)); z-index: 12;
+  border-radius: 8px; overflow: hidden; background: linear-gradient(#6b4a2b, #4a3220); border: 3px solid #2b1d10;
+  box-shadow: 0 6px 18px rgba(0,0,0,.5); font-family: system-ui, sans-serif; }
+.radio-kop { appearance: none; width: 100%; border: 0; background: transparent; color: var(--perkament);
+  font: 600 .95rem system-ui, sans-serif; text-align: left; padding: 8px 12px; cursor: pointer; }
+.radio-kop span { float: right; transition: transform .2s; }
+.radio-inhoud { padding: 0 8px 8px; }
+.radio-inhoud iframe { display: block; border-radius: 12px; background: #121212; }
+.radio .noot { margin: 6px 2px 0; font-size: .72rem; color: #e8d6b0; }
+.radio.dicht { width: max-content; }
+.radio.dicht .radio-inhoud { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.radio.dicht .radio-kop span { transform: rotate(180deg); }
+
+@media (max-width: 520px) {
+  #keuze { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .racer small { display: none; }
+  .uitleg { font-size: .75rem; }
+}

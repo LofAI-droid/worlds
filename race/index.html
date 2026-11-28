@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Forest Village Open</title>
+  <meta name="description" content="Een race door een sprookjesbos: een watermeloenkrab tegen een boomstronk, over de boomstammenbrug en langs de toverdrank-pitstop naar de finish in het bosdorp.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+  <link rel="stylesheet" href="stijl.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="hud" hidden>
+    <div id="stand"><b id="plaats">1e</b><span>/ 2</span></div>
+    <div id="tijd">0:00.0</div>
+    <div id="boost" hidden>Alchemist's Fuel!</div>
+    <div id="voortgang"><div class="baan"></div><span id="stip-speler" class="stip"></span><span id="stip-tegen" class="stip"></span><span class="vlag">🏁</span></div>
+  </div>
+  <div id="stuk"></div>
+  <div id="aftellen"></div>
+
+  <div id="start" class="scherm">
+    <div class="kaart">
+      <h1>Forest Village Open</h1>
+      <p class="sub">Door het bos, over de beek, langs de toverdrank, tot in het dorp.</p>
+      <div id="keuze">
+        <button class="racer" data-racer="watermeloen">
+          <span class="beeld" style="background-image:url(referentie/racer-watermeloen.png)"></span>
+          <b>Watermeloen</b><small>kruipt laag en wendbaar door de bochten</small>
+        </button>
+        <button class="racer" data-racer="boomstronk">
+          <span class="beeld" style="background-image:url(referentie/racer-boomstronk.png)"></span>
+          <b>Boomstronk</b><small>huppelt, en is sneller op het rechte stuk</small>
+        </button>
+      </div>
+      <ul class="uitleg">
+        <li><kbd>W</kbd>/<kbd>↑</kbd> vooruit &nbsp; <kbd>S</kbd>/<kbd>↓</kbd> remmen &nbsp; <kbd>A D</kbd>/<kbd>← →</kbd> sturen <small>(azerty: <kbd>Z Q S D</kbd>)</small></li>
+        <li>Controller: linker stick sturen, <kbd>RT</kbd> of <kbd>A</kbd> vooruit, <kbd>LT</kbd> of <kbd>B</kbd> remmen, <kbd>Start</kbd> pauze, <kbd>View</kbd> radio</li>
+        <li>Rij door de groene gloed bij de pitstop voor een boost. <kbd>R</kbd> opnieuw, <kbd>Esc</kbd> pauze, <kbd>M</kbd> radio.</li>
+      </ul>
+      <p id="padHint" class="pad-hint">🎮 Sluit een controller aan (Nacon of Xbox-achtig) en druk op een knop.</p>
+      <p id="laden">Racers laden&hellip;</p>
+    </div>
+  </div>
+
+  <div id="einde" class="scherm" hidden>
+    <div class="kaart">
+      <h1 id="einde-titel">Gewonnen!</h1>
+      <p id="einde-tekst"></p>
+      <button id="opnieuw" class="knop">Nog eens</button>
+      <button id="ander" class="knop zacht">Andere racer</button>
+      <p class="pad-uitleg">Controller: <kbd>A</kbd> nog eens, <kbd>B</kbd> andere racer</p>
+    </div>
+  </div>
+
+  <div id="pauze" class="scherm" hidden>
+    <div class="kaart"><h1>Pauze</h1><button id="verder" class="knop">Verder</button>
+      <p class="pad-uitleg">Controller: <kbd>A</kbd> verder, <kbd>X</kbd> opnieuw, <kbd>B</kbd> andere racer</p></div>
+  </div>
+
+  <aside id="radio" class="radio dicht" aria-label="Radio">
+    <button id="radioKop" class="radio-kop" type="button" aria-expanded="false">📻 Radio <span aria-hidden="true">&#9662;</span></button>
+    <div class="radio-inhoud">
+      <iframe id="spotify" title="Spotify-speler"
+        data-src="https://open.spotify.com/embed/track/6fHtbEqyUlM4pAdDtQCCBf?utm_source=generator&amp;theme=0"
+        width="100%" height="152" frameborder="0" loading="lazy"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      <p class="noot">Zonder Spotify-login hoor je een fragment van 30 seconden. <kbd>M</kbd> klapt de radio open en dicht.</p>
+    </div>
+  </aside>
+
+  <div id="touch" hidden>
+    <div class="links"><button data-k="l">◀</button><button data-k="r">▶</button></div>
+    <div class="rechts"><button data-k="a">rem</button><button data-k="v" class="gas">gas</button></div>
+  </div>
+
+  <script type="module" src="race.js"></script>
+</body>
+</html>

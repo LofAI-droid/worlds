@@ -1,7 +1,37 @@
 # Race — Forest Village Open
 
 Een race door een sprookjesbos, langs wortels en beekjes, tot in een bosdorp waar de finish ligt.
-Nog in opbouw: hier staan voorlopig de sfeerbeelden en de afspraken over de setting.
+Jij kiest een racer, de computer bestuurt de andere.
+
+## Spelen
+
+Vanuit de hoofdmap van de repository:
+
+```bash
+python3 -m http.server 8000
+```
+
+en ga dan naar <http://localhost:8000/race/>. Werkt in Chrome, Edge en Safari, ook op een MacBook.
+
+| Toetsenbord | Controller (Nacon / Xbox-achtig) | Actie |
+|---|---|---|
+| `W` / `↑` (azerty `Z`) | `RT` of `A` | vooruit |
+| `S` / `↓` | `LT` of `B` | remmen, achteruit |
+| `A D` / `← →` (azerty `Q D`) | linker stick of D-pad | sturen |
+| `Esc` | `Start` | pauze |
+| `R` | `X` (in de pauze) | opnieuw |
+| `M` | `View` of `Y` | radio open/dicht |
+
+Met de controller kies je in het startscherm een racer met ◀ ▶ en start je met `A`. Na de finish:
+`A` nog eens, `B` andere racer. De controller trilt bij de start, de boost en de finish.
+Op de Mac herkent macOS een Nacon PC-controller meestal niet (geen XInput-driver); een Xbox- of
+PlayStation-controller werkt wel. Op een tablet of telefoon verschijnen aanraakknoppen.
+
+Rij bij de pitstop door de groene gloed onder de holle boom voor een boost (*Alchemist's Fuel*).
+De **radio** rechtsboven speelt een nummer via Spotify (zonder login een fragment van 30 seconden);
+ingeklapt speelt hij verder.
+
+Bestanden: `index.html`, `stijl.css`, `race.js` (wereld, racers, spel), `pad.js` (controller, uit de rave).
 
 ## Sfeerbeelden
 
