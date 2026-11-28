@@ -167,9 +167,10 @@ const STUKKEN = [
   { van: I_DORP - 20, naam: 'Forest Village Open' },
 ];
 
+const WEG = 3.2; // halve breedte van de weg (m)
 function halfBreedte(i) {
   const d = Math.abs(i - I_BRUG) * STAP;
-  return d < BRUG_HALF + 2 ? 2.4 : d < BRUG_HALF + 14 ? lerp(2.4, 5, (d - BRUG_HALF - 2) / 12) : 5;
+  return d < BRUG_HALF + 2 ? 2.4 : d < BRUG_HALF + 10 ? lerp(2.4, WEG, (d - BRUG_HALF - 2) / 8) : WEG;
 }
 function bodemHoogte(i) {
   const d = Math.abs(i - I_BRUG) * STAP;
@@ -205,12 +206,12 @@ function plat(m, i) { // vlak dwars over de weg leggen
   g.position.set(P[i].x, .04, P[i].z); g.rotation.y = Math.atan2(T[i].x, T[i].z); scene.add(g);
 }
 function lijn(i, kleur) {
-  plat(new THREE.Mesh(new THREE.PlaneGeometry(10, .7), new THREE.MeshStandardMaterial({ color: kleur, roughness: .8 })), i);
+  plat(new THREE.Mesh(new THREE.PlaneGeometry(WEG * 2, .7), new THREE.MeshStandardMaterial({ color: kleur, roughness: .8 })), i);
 }
 lijn(I_START, '#f3efe2');
 { // geblokte finish
   const tex = canvasTex(256, 32, (g, w, h) => { for (let x = 0; x < 16; x++) for (let y = 0; y < 2; y++) { g.fillStyle = (x + y) % 2 ? '#111' : '#f3efe2'; g.fillRect(x * 16, y * 16, 16, 16); } });
-  plat(new THREE.Mesh(new THREE.PlaneGeometry(10, 1.25), new THREE.MeshStandardMaterial({ map: tex })), I_FINISH);
+  plat(new THREE.Mesh(new THREE.PlaneGeometry(WEG * 2, 1.25), new THREE.MeshStandardMaterial({ map: tex })), I_FINISH);
 }
 
 // ---------- beek en brug ----------
@@ -500,8 +501,8 @@ const publiek = [];
 
 // ---------- racers ----------
 const RACERS = {
-  watermeloen: { naam: 'Watermeloen', kleur: '#4fc36a', vmax: 16.5, acc: 10, draai: 2.5, stijl: 'kruip' },
-  boomstronk: { naam: 'Boomstronk', kleur: '#c27a3a', vmax: 17.8, acc: 8, draai: 2.05, stijl: 'hup' },
+  watermeloen: { naam: 'Watermeloen', kleur: '#4fc36a', vmax: 16.5, acc: 10, draai: 2.5, stijl: 'kruip', kracht: 'spuit', laad: 5, krachtNaam: '💦 Spuiten' },
+  boomstronk: { naam: 'Boomstronk', kleur: '#c27a3a', vmax: 17.8, acc: 8, draai: 2.05, stijl: 'hup', kracht: 'tak', laad: 3.5, krachtNaam: '🌿 Tak gooien' },
 };
 const modellen = {};
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
@@ -516,22 +517,23 @@ function maakRacer(soort, ai) {
   const wortel = new THREE.Group(), kantel = new THREE.Group();
   kantel.add(modellen[soort]); wortel.add(kantel); scene.add(wortel);
   return { soort, def, ai, wortel, kantel, x: 0, z: 0, hoek: 0, v: 0, i: I_START, s: I_START * STAP, fase: 0, boost: 0, draaiV: 0,
-    gefinisht: false, eindtijd: 0, rij: 0, y: 0, hupV: 0 };
+    gefinisht: false, eindtijd: 0, rij: 0, y: 0, hupV: 0, afkoel: 3, stun: 0, duwX: 0, duwZ: 0, spuit: 0, naastWeg: 0 };
 }
 
 let speler = null, tegen = null, racers = [];
 function plaatsOpStart() {
   racers.forEach((r, k) => {
     const i = I_START - 6, kant = k === 0 ? 1 : -1;
-    r.x = P[i].x + NRM[i].x * 2.2 * kant; r.z = P[i].z + NRM[i].z * 2.2 * kant;
+    r.x = P[i].x + NRM[i].x * 1.5 * kant; r.z = P[i].z + NRM[i].z * 1.5 * kant;
     r.hoek = Math.atan2(T[i].x, T[i].z); r.v = 0; r.i = i; r.s = i * STAP; r.boost = 0; r.gefinisht = false; r.fase = rnd() * 3;
-    r.rij = (rnd() - .5) * 2.5;
+    r.rij = (rnd() - .5) * 1.4;
+    r.afkoel = 3; r.stun = 0; r.duwX = r.duwZ = 0; r.spuit = 0; r.naastWeg = 0;
   });
 }
 
 // ---------- invoer ----------
 const toets = {};
-const TOETS = { KeyW: 'v', ArrowUp: 'v', KeyS: 'a', ArrowDown: 'a', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+const TOETS = { KeyW: 'v', ArrowUp: 'v', KeyS: 'a', ArrowDown: 'a', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: 'k' };
 addEventListener('keydown', (e) => {
   if (TOETS[e.code]) { toets[TOETS[e.code]] = true; e.preventDefault(); }
   if (e.code === 'Escape' && fase === 'race') pauzeer(!gepauzeerd);
@@ -549,14 +551,15 @@ touch.querySelectorAll('button').forEach((b) => {
 });
 const pad = new Pad();
 function leesInvoer() {
-  let gas = toets.v ? 1 : 0, rem = toets.a ? 1 : 0, stuur = (toets.l ? 1 : 0) - (toets.r ? 1 : 0);
+  let gas = toets.v ? 1 : 0, rem = toets.a ? 1 : 0, stuur = (toets.l ? 1 : 0) - (toets.r ? 1 : 0), kracht = !!toets.k;
   if (pad.actief) {
     if (pad.links.d > 0) stuur = -pad.links.x;
     if (pad.houd(KNOP.LINKS)) stuur = 1; if (pad.houd(KNOP.RECHTS)) stuur = -1;
     gas = Math.max(gas, pad.rt, pad.houd(KNOP.A) ? 1 : 0, pad.houd(KNOP.OP) ? 1 : 0);
     rem = Math.max(rem, pad.lt, pad.houd(KNOP.B) ? 1 : 0, pad.houd(KNOP.NEER) ? 1 : 0);
+    if (pad.houd(KNOP.X) || pad.houd(KNOP.RB)) kracht = true;
   }
-  return { gas, rem, stuur: clamp(stuur, -1, 1) };
+  return { gas, rem, stuur: clamp(stuur, -1, 1), kracht };
 }
 
 // ---------- beweging ----------
@@ -575,7 +578,7 @@ function stuurAI(r, dt) {
   const vooruit = Math.round((7 + r.v * .55) / STAP);
   const j = Math.min(N, r.i + vooruit);
   const opBrug = Math.abs(j - I_BRUG) * STAP < BRUG_HALF + 6;
-  r.rij += (rnd() - .5) * dt * 1.2; r.rij = clamp(r.rij, -2.2, 2.2);
+  r.rij += (rnd() - .5) * dt * 1.2; r.rij = clamp(r.rij, -1.1, 1.1);
   const lijnLat = opBrug ? 0 : r.rij;
   const doelX = P[j].x + NRM[j].x * lijnLat, doelZ = P[j].z + NRM[j].z * lijnLat;
   const gewenst = Math.atan2(doelX - r.x, doelZ - r.z);
@@ -586,13 +589,24 @@ function stuurAI(r, dt) {
   let doelV = r.def.vmax * (1 - clamp(bocht / .9, 0, .45)) * .94;
   // elastiek: niet te ver voor- of achterop
   if (r !== speler) { const verschil = r.s - speler.s; if (verschil > 25) doelV *= .9; else if (verschil < -25) doelV *= 1.06; }
-  return { gas: r.v < doelV ? 1 : 0, rem: r.v > doelV + 2 ? .6 : 0, stuur: clamp(d * 2.2, -1, 1) };
+  // kracht gebruiken als de ander binnen bereik is
+  const ander = r === speler ? tegen : speler;
+  const afst = Math.hypot(ander.x - r.x, ander.z - r.z);
+  const bereik = r.def.kracht === 'tak' ? 22 : 10;
+  const kracht = r.afkoel <= 0 && !ander.gefinisht && afst < bereik && rnd() < dt * .7;
+  return { gas: r.v < doelV ? 1 : 0, rem: r.v > doelV + 2 ? .6 : 0, stuur: clamp(d * 2.2, -1, 1), kracht };
 }
 
 function beweeg(r, inv, dt) {
   const d = r.def;
-  const offroad = Math.abs(r.lat || 0) > halfBreedte(r.i) + .3;
-  const vmax = d.vmax * (r.boost > 0 ? 1.35 : 1) * (offroad ? .55 : 1);
+  const offroad = Math.abs(r.lat || 0) > halfBreedte(r.i) + .2;
+  r.naastWeg = offroad ? r.naastWeg + dt : 0;
+  if (offroad && fase === 'race') statistiek.naastWeg[r.soort] = (statistiek.naastWeg[r.soort] || 0) + dt;
+  const vmax = d.vmax * (r.boost > 0 ? 1.35 : 1) * (offroad ? .32 : 1) * (r.stun > 0 ? .35 : 1);
+  if (offroad && r.v > vmax) r.v -= r.v * 2.2 * dt; // mos en wortels remmen hard af
+  if (inv.kracht && r.afkoel <= 0 && !r.gefinisht && fase === 'race') gebruikKracht(r);
+  if (r.afkoel > 0) r.afkoel -= dt;
+  if (r.stun > 0) r.stun -= dt;
   if (inv.gas > 0) r.v += d.acc * inv.gas * dt * (r.v < 0 ? 2 : Math.max(0, 1 - r.v / vmax) * 1.6);
   if (inv.rem > 0) r.v -= (r.v > 0 ? 18 : 6) * inv.rem * dt;
   r.v -= r.v * (inv.gas > 0 ? .08 : .9) * dt;
@@ -602,7 +616,8 @@ function beweeg(r, inv, dt) {
   const draai = inv.stuur * d.draai * grip * (r.boost > 0 ? .85 : 1);
   r.draaiV = lerp(r.draaiV, draai, 1 - Math.exp(-10 * dt));
   r.hoek += r.draaiV * dt;
-  r.x += Math.sin(r.hoek) * r.v * dt; r.z += Math.cos(r.hoek) * r.v * dt;
+  r.x += Math.sin(r.hoek) * r.v * dt + r.duwX * dt; r.z += Math.cos(r.hoek) * r.v * dt + r.duwZ * dt;
+  const dempen = Math.exp(-2.5 * dt); r.duwX *= dempen; r.duwZ *= dempen;
   zoekIndex(r);
   // bosrand en brugleuning houden je op de weg
   const grens = Math.abs(r.i - I_BRUG) * STAP < BRUG_HALF + 1 ? 2.1 : halfBreedte(r.i) + 3.2;
@@ -646,11 +661,130 @@ function animeer(r, dt, tijd) {
     kantelZ = -r.draaiV * .1 * mate;
     sy = 1 - (1 - sprong) ** 6 * .12 * mate; // even inveren bij het landen
   }
+  if (r.stun > 0) { wieg += Math.sin(r.stun * 14) * .5 * Math.min(1, r.stun); kantelZ += Math.sin(r.stun * 9) * .25; }
   r.wortel.position.set(r.x, y, r.z);
   r.wortel.rotation.y = r.hoek + wieg;
   r.kantel.rotation.set(kantelX, 0, kantelZ);
   r.kantel.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
 }
+
+// ---------- krachten: takken gooien en water spuiten ----------
+const takken = [];
+const takGeo = (() => {
+  const g = new THREE.Group();
+  const stok = new THREE.Mesh(new THREE.CylinderGeometry(.05, .08, 1.3, 6), matHout); stok.rotation.z = Math.PI / 2; g.add(stok);
+  for (const [x, a] of [[-.3, .7], [.1, -.8], [.4, .6]]) {
+    const twijg = new THREE.Mesh(new THREE.CylinderGeometry(.025, .04, .5, 5), matHout);
+    twijg.position.set(x, .15, 0); twijg.rotation.z = a; g.add(twijg);
+    const blad = new THREE.Mesh(new THREE.IcosahedronGeometry(.14, 0), matBlad);
+    blad.position.set(x + Math.sin(-a) * .25, .38, 0); g.add(blad);
+  }
+  g.traverse((o) => { o.castShadow = true; });
+  return g;
+})();
+const ZWAARTE = 18;
+function richtOp(r) { // tegenstander binnen bereik? dan richten we op hem, voor of achter
+  const ander = r === speler ? tegen : speler;
+  const dx = ander.x - r.x, dz = ander.z - r.z, afst = Math.hypot(dx, dz);
+  const voor = (dx * Math.sin(r.hoek) + dz * Math.cos(r.hoek)) / (afst || 1);
+  return { ander, dx, dz, afst, voor };
+}
+function gebruikKracht(r) {
+  r.afkoel = r.def.laad * (r.ai ? 1.6 : 1); statistiek.gegooid++;
+  const doel = richtOp(r);
+  if (r.def.kracht === 'tak') {
+    // boog naar waar de ander straks is
+    let vx, vz, vy, vlucht = .75;
+    if (doel.afst < 26) {
+      const tx = doel.ander.x + Math.sin(doel.ander.hoek) * doel.ander.v * vlucht + (rnd() - .5) * (r.ai ? 3.6 : 1.4);
+      const tz = doel.ander.z + Math.cos(doel.ander.hoek) * doel.ander.v * vlucht + (rnd() - .5) * (r.ai ? 3.6 : 1.4);
+      vx = (tx - r.x) / vlucht; vz = (tz - r.z) / vlucht;
+    } else { vx = Math.sin(r.hoek) * (r.v + 16); vz = Math.cos(r.hoek) * (r.v + 16); }
+    vy = ZWAARTE * vlucht / 2;
+    const mesh = takGeo.clone(); mesh.position.set(r.x, 1.6 + bodemHoogte(r.i), r.z); scene.add(mesh);
+    takken.push({ mesh, vx, vy, vz, van: r, ligt: 0, draai: 8 + rnd() * 6 });
+    if (!r.ai) toonMelding('🌿 Tak!', '#7a5a36');
+  } else {
+    r.spuit = .9; // seconden water
+    r.spuitAchter = doel.afst < 12 && doel.voor < -.3; // ander zit achter: spatten met de staart
+    if (!r.ai) toonMelding(r.spuitAchter ? '💦 Staartplons!' : '💦 Spuiten!', '#2f7fa0');
+  }
+  if (!r.ai) pad.tril(120, .3, .5);
+}
+const statistiek = { tak: 0, water: 0, gegooid: 0, naastWeg: {} };
+function geraakt(r, door, soort) {
+  if (r.gefinisht) return;
+  statistiek[soort]++;
+  if (soort === 'tak') { r.stun = 1.4; r.v *= .35; }
+  else {
+    // wegspoelen: opzij, naar de kant waar hij al zit (of weg van de spuiter)
+    const n = NRM[r.i];
+    let kant = Math.sign(r.lat - door.lat); if (!kant) kant = rnd() < .5 ? -1 : 1;
+    r.duwX = n.x * kant * 9; r.duwZ = n.z * kant * 9;
+    r.stun = Math.max(r.stun, .6); r.v *= .7;
+  }
+  if (r === speler) { toonMelding(soort === 'tak' ? 'Au! Een tak op je kop!' : 'Weggespoeld!', '#a0362a'); pad.tril(350, .9, .9); }
+  else if (door === speler) toonMelding(soort === 'tak' ? 'Raak!' : 'Weggespoeld!', '#3e6b26');
+}
+// waterdruppels
+const DRUP = 400;
+const drupPos = new Float32Array(DRUP * 3), drupV = new Float32Array(DRUP * 3), drupLeven = new Float32Array(DRUP);
+const drupGeo = new THREE.BufferGeometry(); drupGeo.setAttribute('position', new THREE.BufferAttribute(drupPos, 3));
+const druppels = new THREE.Points(drupGeo, new THREE.PointsMaterial({ color: '#8fdcff', size: .34, transparent: true, opacity: .9, depthWrite: false,
+  map: canvasTex(64, 64, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.45, 'rgba(200,240,255,.8)'); r.addColorStop(1, 'rgba(160,220,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }), alphaTest: .02 }));
+druppels.frustumCulled = false; scene.add(druppels);
+let drupVolgende = 0;
+for (let k = 0; k < DRUP; k++) drupPos[k * 3 + 1] = -10;
+function stapKrachten(dt) {
+  // takken vliegen, raken of blijven liggen
+  for (let k = takken.length - 1; k >= 0; k--) {
+    const tk = takken[k], m = tk.mesh;
+    if (!tk.ligt) {
+      tk.vy -= ZWAARTE * dt;
+      m.position.x += tk.vx * dt; m.position.y += tk.vy * dt; m.position.z += tk.vz * dt;
+      m.rotation.y += tk.draai * dt; m.rotation.x += tk.draai * .4 * dt;
+      for (const r of racers) {
+        if (r === tk.van) continue;
+        if (Math.hypot(r.x - m.position.x, r.z - m.position.z) < 1.1 && m.position.y < 2.2) { geraakt(r, tk.van, 'tak'); scene.remove(m); takken.splice(k, 1); break; }
+      }
+      if (takken[k] === tk && m.position.y <= .08) { m.position.y = .08; m.rotation.set(0, m.rotation.y, 0); tk.ligt = 6; }
+    } else {
+      tk.ligt -= dt; // blijft even op de weg liggen als obstakel
+      for (const r of racers) if (Math.hypot(r.x - m.position.x, r.z - m.position.z) < .9) { r.v *= .55; tk.ligt = 0; if (r === speler) toonMelding('Over een tak gestruikeld!', '#7a5a36'); }
+      if (tk.ligt <= 0) { scene.remove(m); takken.splice(k, 1); }
+    }
+  }
+  // water spuiten
+  for (const r of racers) {
+    if (!(r.spuit > 0)) continue;
+    r.spuit -= dt;
+    const richting = r.hoek + (r.spuitAchter ? Math.PI : 0);
+    const sx = Math.sin(richting), sz = Math.cos(richting);
+    for (let n = 0; n < 14; n++) {
+      const k = drupVolgende = (drupVolgende + 1) % DRUP;
+      const spreid = (rnd() - .5) * .35;
+      const kracht = 12 + rnd() * 5;
+      drupPos[k * 3] = r.x + sx * .9; drupPos[k * 3 + 1] = .7 + bodemHoogte(r.i); drupPos[k * 3 + 2] = r.z + sz * .9;
+      drupV[k * 3] = Math.sin(richting + spreid) * kracht + Math.sin(r.hoek) * r.v;
+      drupV[k * 3 + 1] = 2.5 + rnd() * 2;
+      drupV[k * 3 + 2] = Math.cos(richting + spreid) * kracht + Math.cos(r.hoek) * r.v;
+      drupLeven[k] = .75;
+    }
+    const doel = richtOp(r);
+    const hoekDoel = r.spuitAchter ? -doel.voor : doel.voor;
+    if (doel.afst < 10 && hoekDoel > .85 && !(doel.ander.duwT > tijd)) { doel.ander.duwT = tijd + .5; geraakt(doel.ander, r, 'water'); }
+  }
+  for (let k = 0; k < DRUP; k++) {
+    if (drupLeven[k] <= 0) continue;
+    drupLeven[k] -= dt;
+    drupV[k * 3 + 1] -= 14 * dt;
+    drupPos[k * 3] += drupV[k * 3] * dt; drupPos[k * 3 + 1] += drupV[k * 3 + 1] * dt; drupPos[k * 3 + 2] += drupV[k * 3 + 2] * dt;
+    if (drupLeven[k] <= 0 || drupPos[k * 3 + 1] < 0) { drupLeven[k] = 0; drupPos[k * 3 + 1] = -10; }
+  }
+  drupGeo.attributes.position.needsUpdate = true;
+}
+function ruimKrachtenOp() { takken.forEach((tk) => scene.remove(tk.mesh)); takken.length = 0; drupLeven.fill(0); for (let k = 0; k < DRUP; k++) drupPos[k * 3 + 1] = -10; }
 
 // ---------- camera ----------
 const camPos = new THREE.Vector3(), camKijk = new THREE.Vector3();
@@ -669,10 +803,11 @@ function volgCamera(dt, direct = false) {
 
 // ---------- HUD en schermen ----------
 const $ = (id) => document.getElementById(id);
-const hud = $('hud'), stukEl = $('stuk'), aftelEl = $('aftellen');
+const hud = $('hud'), stukEl = $('stuk'), aftelEl = $('aftellen'), krachtEl = $('kracht'), krachtBalk = $('krachtBalk');
 let fase = 'start', gepauzeerd = false, raceTijd = 0, aftel = 0, stukIdx = -1, stukTimer = 0, boostTimer = 0;
 function toonStuk(naam) { stukEl.textContent = naam; stukEl.classList.add('zicht'); stukTimer = 2.6; }
-function toonBoost() { $('boost').hidden = false; boostTimer = 2.8; }
+function toonBoost() { toonMelding("Alchemist's Fuel!", 'rgba(60,160,40,.9)'); }
+function toonMelding(tekst, kleur) { const b = $('boost'); b.textContent = tekst; b.style.background = kleur; b.hidden = false; boostTimer = 1.8; }
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 function pauzeer(aan) { gepauzeerd = aan; $('pauze').hidden = !aan; }
 $('verder').onclick = () => pauzeer(false);
@@ -727,7 +862,8 @@ function begin(soort) {
     speler = maakRacer(soort, false); tegen = maakRacer(ander, true); racers = [speler, tegen];
     $('stip-speler').style.background = speler.def.kleur; $('stip-tegen').style.background = tegen.def.kleur;
   }
-  plaatsOpStart();
+  plaatsOpStart(); ruimKrachtenOp();
+  $('krachtNaam').textContent = speler.def.krachtNaam;
   racers.forEach((r) => { zoekIndex(r); animeer(r, 0, 0); });
   volgCamera(0, true);
   $('start').hidden = true; $('einde').hidden = true; pauzeer(false); hud.hidden = false; terugNaarSpel();
@@ -794,6 +930,7 @@ function stap(dt) {
       beweeg(speler, invS, dt);
       beweeg(tegen, tegen.gefinisht && tegen.s > I_FINISH * STAP + 20 ? { gas: 0, rem: .5, stuur: 0 } : stuurAI(tegen, dt), dt);
       botsing(speler, tegen);
+      stapKrachten(dt);
       for (const r of racers) {
         if (!r.gefinisht && r.s >= I_FINISH * STAP) { r.gefinisht = true; r.eindtijd = raceTijd; if (r === speler) eindeRace(); }
       }
@@ -807,6 +944,10 @@ function stap(dt) {
     $('tijd').textContent = fmt(fase === 'einde' ? speler.eindtijd : raceTijd);
     const eerste = speler.gefinisht && (!tegen.gefinisht || speler.eindtijd <= tegen.eindtijd) || (!speler.gefinisht && !tegen.gefinisht && speler.s >= tegen.s);
     $('plaats').textContent = eerste ? '1e' : '2e';
+    const klaar = speler.afkoel <= 0;
+    krachtEl.classList.toggle('klaar', klaar);
+    krachtBalk.style.width = `${(1 - clamp(speler.afkoel / speler.def.laad, 0, 1)) * 100}%`;
+    $('naastweg').hidden = !(speler.naastWeg > .25 && fase === 'race');
     const pct = (r) => clamp((r.s - I_START * STAP) / ((I_FINISH - I_START) * STAP), 0, 1) * 100;
     $('stip-speler').style.left = `${pct(speler) * .96}%`; $('stip-tegen').style.left = `${pct(tegen) * .96}%`;
   }
@@ -824,5 +965,5 @@ function stap(dt) {
 lus();
 
 // voor tests vanuit de console
-window.__race = { get speler() { return speler; }, get tegen() { return tegen; }, get fase() { return fase; }, begin, toets, autopiloot: false,
+window.__race = { get speler() { return speler; }, get tegen() { return tegen; }, get fase() { return fase; }, begin, toets, autopiloot: false, statistiek,
   sim(sec) { for (let k = 0; k < sec * 60; k++) stap(1 / 60); } };

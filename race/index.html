@@ -21,6 +21,8 @@
     <div id="stand"><b id="plaats">1e</b><span>/ 2</span></div>
     <div id="tijd">0:00.0</div>
     <div id="boost" hidden>Alchemist's Fuel!</div>
+    <div id="kracht"><span id="krachtNaam">Kracht</span> <kbd class="toets">Spatie</kbd><kbd class="toets">X</kbd><div class="balk"><i id="krachtBalk"></i></div></div>
+    <div id="naastweg" hidden>Naast de weg! Terug op de kasseien.</div>
     <div id="voortgang"><div class="baan"></div><span id="stip-speler" class="stip"></span><span id="stip-tegen" class="stip"></span><span class="vlag">🏁</span></div>
   </div>
   <div id="stuk"></div>
@@ -33,16 +35,17 @@
       <div id="keuze">
         <button class="racer" data-racer="watermeloen">
           <span class="beeld" style="background-image:url(referentie/racer-watermeloen.png)"></span>
-          <b>Watermeloen</b><small>kruipt laag en wendbaar door de bochten</small>
+          <b>Watermeloen</b><small>kruipt wendbaar door de bochten en spuit de ander van de weg</small>
         </button>
         <button class="racer" data-racer="boomstronk">
           <span class="beeld" style="background-image:url(referentie/racer-boomstronk.png)"></span>
-          <b>Boomstronk</b><small>huppelt, en is sneller op het rechte stuk</small>
+          <b>Boomstronk</b><small>huppelt, is snel op het rechte stuk en gooit takken</small>
         </button>
       </div>
       <ul class="uitleg">
         <li><kbd>W</kbd>/<kbd>↑</kbd> vooruit &nbsp; <kbd>S</kbd>/<kbd>↓</kbd> remmen &nbsp; <kbd>A D</kbd>/<kbd>← →</kbd> sturen <small>(azerty: <kbd>Z Q S D</kbd>)</small></li>
         <li>Controller: linker stick sturen, <kbd>RT</kbd> of <kbd>A</kbd> vooruit, <kbd>LT</kbd> of <kbd>B</kbd> remmen, <kbd>Start</kbd> pauze, <kbd>View</kbd> radio</li>
+        <li><kbd>Spatie</kbd> of <kbd>X</kbd>/<kbd>RB</kbd>: kracht gebruiken (takken gooien of water spuiten). Blijf op de weg: naast de weg ga je traag.</li>
         <li>Rij door de groene gloed bij de pitstop voor een boost. <kbd>R</kbd> opnieuw, <kbd>Esc</kbd> pauze, <kbd>M</kbd> radio.</li>
       </ul>
       <p id="padHint" class="pad-hint">🎮 Sluit een controller aan (Nacon of Xbox-achtig) en druk op een knop.</p>
@@ -78,7 +81,7 @@
 
   <div id="touch" hidden>
     <div class="links"><button data-k="l">◀</button><button data-k="r">▶</button></div>
-    <div class="rechts"><button data-k="a">rem</button><button data-k="v" class="gas">gas</button></div>
+    <div class="rechts"><button data-k="k" class="kracht">⚡</button><button data-k="a">rem</button><button data-k="v" class="gas">gas</button></div>
   </div>
 
   <script type="module" src="race.js"></script>

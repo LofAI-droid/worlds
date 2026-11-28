@@ -20,12 +20,24 @@ en ga dan naar <http://localhost:8000/race/>. Werkt in Chrome, Edge en Safari, o
 | `A D` / `← →` (azerty `Q D`) | linker stick of D-pad | sturen |
 | `Esc` | `Start` | pauze |
 | `R` | `X` (in de pauze) | opnieuw |
+| `Spatie` | `X` of `RB` | kracht: tak gooien of water spuiten |
 | `M` | `View` of `Y` | radio open/dicht |
 
 Met de controller kies je in het startscherm een racer met ◀ ▶ en start je met `A`. Na de finish:
 `A` nog eens, `B` andere racer. De controller trilt bij de start, de boost en de finish.
 Op de Mac herkent macOS een Nacon PC-controller meestal niet (geen XInput-driver); een Xbox- of
 PlayStation-controller werkt wel. Op een tablet of telefoon verschijnen aanraakknoppen.
+
+De weg is smal (6,4 m). Naast de weg zak je naar een derde van je snelheid en rem je extra af.
+
+**Krachten** (daarna moeten ze even opladen; de balk linksboven toont wanneer ze klaar zijn):
+- **Boomstronk — tak gooien**: een tak in een boog naar de tegenstander, voor of achter je. Raak:
+  de ander tolt en is even traag. Mis: de tak blijft enkele seconden op de weg liggen, en wie
+  erover loopt, struikelt.
+- **Watermeloen — spuiten**: een waterstraal die de ander opzij van de weg spoelt. Zit de ander
+  vlak achter je, dan spat je met je vinnenstaart naar achter.
+
+De computer gebruikt zijn kracht ook, maar minder vaak en minder precies dan jij.
 
 Rij bij de pitstop door de groene gloed onder de holle boom voor een boost (*Alchemist's Fuel*).
 De **radio** rechtsboven speelt een nummer via Spotify (zonder login een fragment van 30 seconden);
