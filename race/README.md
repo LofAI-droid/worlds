@@ -32,13 +32,12 @@ Nog in opbouw: hier staan voorlopig de sfeerbeelden en de afspraken over de sett
 
 ## Racers
 
-Twee wezens uit Tripo AI, Draco-gecomprimeerd. De watermeloen is teruggebracht van ~300k naar ~42k
-driehoeken (`gltf-transform weld`, `simplify --ratio 0.14`, `draco`); de boomstronk is de geriggede
-export uit Tripo (~19k driehoeken).
+Twee wezens uit Tripo AI, Draco-gecomprimeerd: de watermeloen is Tripo's lichtere export (~20k driehoeken),
+de boomstronk de geriggede export (~19k driehoeken).
 
 | Bestand | Figuur | Grootte | Afmetingen (b × h × l) |
 |---|---|---|---|
-| `watermeloen.glb` | watermeloenkrab met ogen op steeltjes, scharen en een vinnenstaart | 0,55 MB | 1,25 × 1,28 × 1,60 m |
+| `watermeloen.glb` | watermeloenkrab met ogen op steeltjes, scharen en een vinnenstaart | 0,81 MB | 1,25 × 1,29 × 1,60 m |
 | `boomstronk.glb` | boomstronk op vier poten met één geel oog en takjes op het hoofd, **met skelet** | 0,68 MB | 1,32 × 1,50 × 0,99 m |
 
 ![Watermeloen](referentie/racer-watermeloen.png)
@@ -47,7 +46,7 @@ export uit Tripo (~19k driehoeken).
 
 - Eén mesh en één PBR-materiaal per figuur (kleur-, normal- en metallic/roughness-textuur, JPG).
 - Geen animaties.
-- **Watermeloen**: geen skelet.
+- **Watermeloen**: (nog) geen skelet.
 - **Boomstronk**: skelet (`SkinnedMesh`) met 34 botten onder de rootnode `boomstronk`: `tripo::Root`,
   `tripo::Spine_0`, een hoofdketting `tripo::Head_0…4` met de takjes, en per poot een ketting
   `tripo::<n>_Left_Limb_0…4` / `tripo::<n>_Right_Limb_0…4` (een paar botten heten enkel `bone_<n>`).
