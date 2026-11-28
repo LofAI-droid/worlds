@@ -1,6 +1,6 @@
 # Race — Forest Village Open
 
-Een kartrace door een sprookjesbos, langs wortels en beekjes, tot in een bosdorp waar de finish ligt.
+Een race door een sprookjesbos, langs wortels en beekjes, tot in een bosdorp waar de finish ligt.
 Nog in opbouw: hier staan voorlopig de sfeerbeelden en de afspraken over de setting.
 
 ## Sfeerbeelden
@@ -15,7 +15,8 @@ Nog in opbouw: hier staan voorlopig de sfeerbeelden en de afspraken over de sett
   hangende lantaarns, gloeiende kristallen en drankjes, kasseien en vakwerkhuisjes.
 - **Licht**: zacht zonlicht dat van achteren door het bladerdak valt, warme lantaarns en
   groen/turquoise gloed van kristallen en toverdrankjes.
-- **Racers**: twee 3D-figuren, zie hieronder.
+- **Racers**: twee wezens die zelf over het parcours kruipen en huppelen, zonder karts (zie hieronder).
+  De karts op de sfeerbeelden laten we voorlopig weg.
 
 ## Trajectdelen
 
@@ -36,8 +37,8 @@ Twee wezens uit Tripo AI, teruggebracht van ~300k naar ~42k driehoeken en Draco-
 
 | Bestand | Figuur | Grootte | Afmetingen (b × h × l) |
 |---|---|---|---|
-| `watermeloen.glb` | watermeloenkrab met ogen op steeltjes, scharen en een vinnenstaart | 0,6 MB | 0,78 × 0,80 × 1,00 m |
-| `boomstronk.glb` | boomstronk op vier poten met één geel oog en takjes op het hoofd | 0,5 MB | 0,88 × 1,00 × 0,66 m |
+| `watermeloen.glb` | watermeloenkrab met ogen op steeltjes, scharen en een vinnenstaart | 0,55 MB | 1,25 × 1,28 × 1,60 m |
+| `boomstronk.glb` | boomstronk op vier poten met één geel oog en takjes op het hoofd | 0,43 MB | 1,32 × 1,50 × 0,99 m |
 
 ![Watermeloen](referentie/racer-watermeloen.png)
 ![Boomstronk](referentie/racer-boomstronk.png)
@@ -45,5 +46,15 @@ Twee wezens uit Tripo AI, teruggebracht van ~300k naar ~42k driehoeken en Draco-
 - Eén mesh en één PBR-materiaal per figuur (kleur-, normal- en metallic/roughness-textuur, JPG).
 - Geen skelet en geen animaties.
 - Voeten op y = 0, gecentreerd rond x = z = 0, het gezicht kijkt naar **+z**.
-- De schaal komt van Tripo (genormaliseerd tot ~1 m) en moet in de viewer nog op maat gezet worden.
+- **Schaal in meter, al in de mesh ingebakken**: de watermeloen ×1,6 (1,6 m lang), de boomstronk ×1,5
+  (1,5 m hoog), zodat ze ongeveer even groot zijn als de karts op de sfeerbeelden. In de viewer op schaal 1 laden.
 - Laden in three.js vraagt een `DRACOLoader`.
+
+### Beweging
+
+De racers kruipen of huppelen zelf over het parcours. Omdat er geen skelet is, komt alle beweging
+van het hele figuur. Meer is voorlopig niet nodig.
+
+- **Watermeloen**: kruipt laag over de grond met snel wiebelen van links naar rechts, en kantelt in de bochten.
+- **Boomstronk**: huppelt in sprongetjes (stuiteren op en neer), en kantelt licht voorover bij het vertrekken
+  en achterover bij het landen.
