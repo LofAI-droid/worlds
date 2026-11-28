@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Forest Village Open</title>
-  <meta name="description" content="Een race door een sprookjesbos: een watermeloenkrab tegen een boomstronk, over de boomstammenbrug en langs de toverdrank-pitstop naar de finish in het bosdorp.">
+  <meta name="description" content="Een race met zes wonderlijke racers door een sprookjesbos, met hindernissen, krachten en tot vier spelers op één scherm.">
   <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
   <link rel="stylesheet" href="stijl.css">
   <script type="importmap">
@@ -18,12 +18,9 @@
 </head>
 <body>
   <div id="hud" hidden>
-    <div id="stand"><b id="plaats">1e</b><span>/ 2</span></div>
+    <div id="spelers"></div>
     <div id="tijd">0:00.0</div>
-    <div id="boost" hidden>Alchemist's Fuel!</div>
-    <div id="kracht"><span id="krachtNaam">Kracht</span> <kbd class="toets">Spatie</kbd><kbd class="toets">X</kbd><div class="balk"><i id="krachtBalk"></i></div></div>
-    <div id="naastweg" hidden>Naast de weg! Terug op de kasseien.</div>
-    <div id="voortgang"><div class="baan"></div><span id="stip-speler" class="stip"></span><span id="stip-tegen" class="stip"></span><span class="vlag">🏁</span></div>
+    <div id="voortgang"><div class="baan"></div><div id="stippen"></div><span class="vlag">🏁</span></div>
   </div>
   <div id="stuk"></div>
   <div id="aftellen"></div>
@@ -31,41 +28,37 @@
   <div id="start" class="scherm">
     <div class="kaart">
       <h1>Forest Village Open</h1>
-      <p class="sub">Door het bos, over de beek, langs de toverdrank, tot in het dorp.</p>
-      <div id="keuze">
-        <button class="racer" data-racer="watermeloen">
-          <span class="beeld" style="background-image:url(referentie/racer-watermeloen.png)"></span>
-          <b>Watermeloen</b><small>kruipt wendbaar door de bochten en spuit de ander van de weg</small>
-        </button>
-        <button class="racer" data-racer="boomstronk">
-          <span class="beeld" style="background-image:url(referentie/racer-boomstronk.png)"></span>
-          <b>Boomstronk</b><small>huppelt, is snel op het rechte stuk en gooit takken</small>
-        </button>
+      <p class="sub">Zes racers. Door het bos, over de beek, langs de toverdrank, tot in het dorp.</p>
+      <div id="aantal" role="group" aria-label="Aantal spelers">
+        <span>Spelers:</span>
+        <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
       </div>
+      <p id="wieKiest">Racers laden&hellip;</p>
+      <div id="keuze"></div>
+      <p id="menuTip" class="pad-uitleg"></p>
       <ul class="uitleg">
-        <li><kbd>W</kbd>/<kbd>↑</kbd> vooruit &nbsp; <kbd>S</kbd>/<kbd>↓</kbd> remmen &nbsp; <kbd>A D</kbd>/<kbd>← →</kbd> sturen <small>(azerty: <kbd>Z Q S D</kbd>)</small></li>
-        <li>Controller: linker stick sturen, <kbd>RT</kbd> of <kbd>A</kbd> vooruit, <kbd>LT</kbd> of <kbd>B</kbd> remmen, <kbd>Start</kbd> pauze, <kbd>View</kbd> radio</li>
-        <li><kbd>Spatie</kbd> of <kbd>X</kbd>/<kbd>RB</kbd>: kracht gebruiken (takken gooien of water spuiten). Blijf op de weg: naast de weg ga je traag.</li>
-        <li>Rij door de groene gloed bij de pitstop voor een boost. <kbd>R</kbd> opnieuw, <kbd>Esc</kbd> pauze, <kbd>M</kbd> radio.</li>
+        <li><kbd>W</kbd>/<kbd>↑</kbd> vooruit &nbsp; <kbd>S</kbd>/<kbd>↓</kbd> remmen &nbsp; <kbd>A D</kbd>/<kbd>← →</kbd> sturen &nbsp; <kbd>Spatie</kbd> kracht <small>(azerty: <kbd>Z Q S D</kbd>)</small></li>
+        <li>Twee spelers op één toetsenbord: <kbd>W A S D</kbd> + <kbd>Spatie</kbd> en <kbd>pijltjes</kbd> + <kbd>Enter</kbd></li>
+        <li>Controller: linker stick sturen, <kbd>RT</kbd>/<kbd>A</kbd> vooruit, <kbd>LT</kbd>/<kbd>B</kbd> remmen, <kbd>X</kbd>/<kbd>RB</kbd> kracht, <kbd>Start</kbd> pauze, <kbd>View</kbd> radio</li>
+        <li>Ontwijk stammen, modder, rotsblokken en de slingerende tak. Springpaddenstoelen en de pitstop geven een boost, kristallen laden je kracht op.</li>
       </ul>
       <p id="padHint" class="pad-hint">🎮 Sluit een controller aan (Nacon of Xbox-achtig) en druk op een knop.</p>
-      <p id="laden">Racers laden&hellip;</p>
     </div>
   </div>
 
   <div id="einde" class="scherm" hidden>
     <div class="kaart">
       <h1 id="einde-titel">Gewonnen!</h1>
-      <p id="einde-tekst"></p>
+      <div id="einde-tekst"></div>
       <button id="opnieuw" class="knop">Nog eens</button>
-      <button id="ander" class="knop zacht">Andere racer</button>
-      <p class="pad-uitleg">Controller: <kbd>A</kbd> nog eens, <kbd>B</kbd> andere racer</p>
+      <button id="ander" class="knop zacht">Opnieuw kiezen</button>
+      <p class="pad-uitleg">Controller: <kbd>A</kbd> nog eens, <kbd>B</kbd> opnieuw kiezen · Toetsenbord: <kbd>Enter</kbd> nog eens</p>
     </div>
   </div>
 
   <div id="pauze" class="scherm" hidden>
-    <div class="kaart"><h1>Pauze</h1><button id="verder" class="knop">Verder</button>
-      <p class="pad-uitleg">Controller: <kbd>A</kbd> verder, <kbd>X</kbd> opnieuw, <kbd>B</kbd> andere racer</p></div>
+    <div class="kaart"><h1>Pauze</h1><button id="verder" class="knop">Verder</button><button id="pauzeKiezen" class="knop zacht">Opnieuw kiezen</button>
+      <p class="pad-uitleg">Controller: <kbd>A</kbd> verder, <kbd>X</kbd> opnieuw, <kbd>B</kbd> opnieuw kiezen</p></div>
   </div>
 
   <aside id="radio" class="radio dicht" aria-label="Radio">

@@ -1,7 +1,8 @@
 # Race — Forest Village Open
 
 Een race door een sprookjesbos, langs wortels en beekjes, tot in een bosdorp waar de finish ligt.
-Jij kiest een racer, de computer bestuurt de andere.
+Zes racers, elk met een eigen kracht. Kies per spel met hoeveel mensen je speelt (1–4, op één
+scherm); de overige racers rijdt de computer.
 
 ## Spelen
 
@@ -13,37 +14,57 @@ python3 -m http.server 8000
 
 en ga dan naar <http://localhost:8000/race/>. Werkt in Chrome, Edge en Safari, ook op een MacBook.
 
-| Toetsenbord | Controller (Nacon / Xbox-achtig) | Actie |
-|---|---|---|
-| `W` / `↑` (azerty `Z`) | `RT` of `A` | vooruit |
-| `S` / `↓` | `LT` of `B` | remmen, achteruit |
-| `A D` / `← →` (azerty `Q D`) | linker stick of D-pad | sturen |
-| `Esc` | `Start` | pauze |
-| `R` | `X` (in de pauze) | opnieuw |
-| `Spatie` | `X` of `RB` | kracht: tak gooien of water spuiten |
-| `M` | `View` of `Y` | radio open/dicht |
+1. Kies het aantal spelers (knoppen, toetsen `1`–`4`, of `LB`/`RB` op een controller).
+2. Elke speler kiest om de beurt een racer (klikken, pijltjes + `Enter`, of D-pad + `A`). `Backspace`/`B` zet een keuze terug.
+3. Met meer spelers wordt het scherm gesplitst: 2 = boven/onder, 3 = één boven en twee onder, 4 = vier vakken.
+   Computerspelers krijgen geen eigen scherm.
 
-Met de controller kies je in het startscherm een racer met ◀ ▶ en start je met `A`. Na de finish:
-`A` nog eens, `B` andere racer. De controller trilt bij de start, de boost en de finish.
+**Wie bedient wat?** Met één speler werkt alles (toetsenbord, controller, aanraakknoppen).
+Met meer spelers krijgt elke controller een speler, en daarna delen twee spelers het toetsenbord.
+Het startscherm toont per speler welk apparaat hij gebruikt.
+
+| Toetsenbord links | Toetsenbord rechts | Controller (Nacon / Xbox-achtig) | Actie |
+|---|---|---|---|
+| `W` (azerty `Z`) | `↑` | `RT` of `A` | vooruit |
+| `S` | `↓` | `LT` of `B` | remmen, achteruit |
+| `A D` (azerty `Q D`) | `← →` | linker stick of D-pad | sturen |
+| `Spatie` | `Enter` | `X` of `RB` | kracht |
+| `Esc` | | `Start` | pauze |
+| `R` | | `X` (in de pauze) | opnieuw |
+| `M` | | `View` of `Y` | radio open/dicht |
+
+Na de finish: `Enter`/`A` nog eens, `B` opnieuw kiezen. De controller trilt bij de start, een boost, een treffer en de finish.
 Op de Mac herkent macOS een Nacon PC-controller meestal niet (geen XInput-driver); een Xbox- of
-PlayStation-controller werkt wel. Op een tablet of telefoon verschijnen aanraakknoppen.
+PlayStation-controller werkt wel. Op een tablet of telefoon (één speler) verschijnen aanraakknoppen.
 
-De weg is smal (6,4 m). Naast de weg zak je naar een derde van je snelheid en rem je extra af.
+## Racers en krachten
 
-**Krachten** (daarna moeten ze even opladen; de balk linksboven toont wanneer ze klaar zijn):
-- **Boomstronk — tak gooien**: een tak in een boog naar de tegenstander, voor of achter je. Raak:
-  de ander tolt en is even traag. Mis: de tak blijft enkele seconden op de weg liggen, en wie
-  erover loopt, struikelt.
-- **Watermeloen — spuiten**: een waterstraal die de ander opzij van de weg spoelt. Zit de ander
-  vlak achter je, dan spat je met je vinnenstaart naar achter.
+| Racer | Beweegt | Kracht |
+|---|---|---|
+| Watermeloen | kruipt, wendbaar | **💦 Spuiten**: spoelt wie voor (of vlak achter) je zit opzij van de weg |
+| Boomstronk | huppelt, snel op het rechte stuk | **🌿 Tak gooien**: een tak in een boog; raak = tollen, mis = de tak blijft liggen als obstakel |
+| Klokmannetje | dribbelt | **⏱️ Tijd stilzetten**: iedereen binnen 10 m staat 1,4 s stil |
+| Bliksemraket | zweeft, razendsnel maar minder grip | **⚡ Bliksem**: slaat in op de dichtste racer vóór je |
+| Spookje | zweeft golvend | **🩷 Spookslijm**: een plas achter je; wie erdoor rijdt, glijdt uit |
+| Stokmannetje | rent | **🎨 Graffiti**: verf in het gezicht van wie voor je zit: die slingert en ziet (als speler) verf op zijn scherm |
 
-De computer gebruikt zijn kracht ook, maar minder vaak en minder precies dan jij.
+Een kracht laadt daarna op (balk linksboven). De computer gebruikt zijn krachten ook, maar minder vaak.
 
-Rij bij de pitstop door de groene gloed onder de holle boom voor een boost (*Alchemist's Fuel*).
+## Hindernissen
+
+De weg is smal (6,4 m); naast de weg zak je naar een derde van je snelheid.
+
+- **Omgevallen boomstammen** versperren een deel van de weg: stuur door het gat. Erop knallen = bijna stilstaan.
+- **Modderpoelen** remmen hard af.
+- **Rollende rotsblokken** rollen heen en weer over de weg, en voor de brug **slingert een tak**: getroffen = weggeslingerd.
+- **Springpaddenstoelen** (paars) lanceren je met een boost door de lucht, over modder en stammen heen.
+- **Gloeiende kristallen** laden je kracht meteen op.
+- De **pitstop** onder de holle boom geeft een boost (*Alchemist's Fuel*).
+
 De **radio** rechtsboven speelt een nummer via Spotify (zonder login een fragment van 30 seconden);
 ingeklapt speelt hij verder.
 
-Bestanden: `index.html`, `stijl.css`, `race.js` (wereld, racers, spel), `pad.js` (controller, uit de rave).
+Bestanden: `index.html`, `stijl.css`, `race.js` (wereld, racers, hindernissen, spel), `pad.js` (controllers).
 
 ## Sfeerbeelden
 
@@ -80,6 +101,10 @@ de boomstronk de geriggede export (~19k driehoeken).
 | Bestand | Figuur | Grootte | Afmetingen (b × h × l) |
 |---|---|---|---|
 | `watermeloen.glb` | watermeloenkrab met ogen op steeltjes, scharen en een vinnenstaart | 0,81 MB | 1,25 × 1,29 × 1,60 m |
+| `klokmannetje.glb` | teal bol met wekkerogen, gele armen en beentjes | 0,63 MB | 1,35 × 1,30 × 0,71 m |
+| `raket.glb` | grijze raket met blauwe cockpit en bliksemkam | 0,85 MB | 1,60 × 1,54 × 0,54 m |
+| `spookje.glb` | wit spookje met roze vlekken | 0,60 MB | 1,44 × 1,50 × 0,56 m |
+| `stokmannetje.glb` | stokmannetje met een spuitbus | 0,58 MB | 1,07 × 1,80 × 0,14 m |
 | `boomstronk.glb` | boomstronk op vier poten met één geel oog en takjes op het hoofd, **met skelet** | 0,68 MB | 1,32 × 1,50 × 0,99 m |
 
 ![Watermeloen](referentie/racer-watermeloen.png)

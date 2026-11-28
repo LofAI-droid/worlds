@@ -22,7 +22,24 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 .35em; border: 1px sol
   border: 6px solid var(--hout-licht); box-shadow: 0 0 0 3px var(--hout), 0 20px 50px rgba(0,0,0,.6); text-align: center; }
 .kaart h1 { margin: 0 0 4px; font-size: clamp(1.6rem, 5vw, 2.6rem); letter-spacing: .02em; color: #3a2510; }
 .sub { margin: 0 0 16px; font-style: italic; }
-#keuze { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+#keuze { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
+#aantal { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 6px; font: 600 1rem system-ui, sans-serif; }
+#aantal button { width: 42px; height: 42px; border-radius: 8px; border: 3px solid #a07a4c; background: #f3e6c6; color: var(--inkt); font: 700 1.2rem system-ui, sans-serif; cursor: pointer; }
+#aantal button.aan { background: #3e6b26; color: #fff; border-color: #23421a; }
+#aantal button.kan-niet { opacity: .4; }
+#wieKiest { margin: 4px 0 10px; font: 1rem system-ui, sans-serif; }
+#wieKiest small { opacity: .75; }
+.racer { position: relative; }
+.racer .badge:empty { display: none; }
+.racer .badge { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border-radius: 10px; background: #3e6b26; color: #fff; font: 700 .85rem system-ui, sans-serif; }
+.racer.genomen { opacity: .55; border-color: #3e6b26; }
+.uitslag { margin: 6px auto 4px; padding: 0; list-style: none; max-width: 420px; text-align: left; font: .95rem system-ui, sans-serif; }
+.uitslag li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; }
+.uitslag li.mens { background: rgba(62,107,38,.18); font-weight: 700; }
+.uitslag .pos { width: 1.8em; text-align: center; }
+.uitslag .kleur { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #0006; }
+.uitslag em { font-style: normal; font-size: .8em; opacity: .75; }
+.uitslag .tijd { margin-left: auto; font-family: ui-monospace, monospace; }
 .racer { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; cursor: pointer;
   border: 3px solid #a07a4c; border-radius: 8px; background: #2a3a1f; color: var(--perkament); font: inherit; transition: transform .15s, border-color .15s; }
 .racer:hover:not(:disabled), .racer:focus-visible { transform: translateY(-2px); border-color: var(--gloed); outline: none; }
@@ -31,9 +48,9 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 .35em; border: 1px sol
 .pad-hint.aan { opacity: 1; font-weight: 600; color: #2f5a1c; }
 .pad-uitleg { margin: 12px 0 0; font: .8rem system-ui, sans-serif; }
 .racer:disabled { opacity: .5; cursor: wait; }
-.racer .beeld { width: 100%; aspect-ratio: 1; background-size: 300% 100%; background-position: 0 0; background-color: #10160c; border-radius: 4px; }
-.racer b { font-size: 1.15rem; }
-.racer small { opacity: .8; font-size: .8rem; }
+.racer .beeld { width: 100%; aspect-ratio: 1.15; background-size: 300% 100%; background-position: 0 0; background-color: #10160c; border-radius: 4px; }
+.racer b { font-size: 1rem; }
+.racer small { opacity: .8; font-size: .72rem; line-height: 1.25; }
 .uitleg { margin: 0; padding: 0; list-style: none; font: .85rem/1.9 system-ui, sans-serif; }
 #laden { margin: 8px 0 0; font: italic .85rem system-ui, sans-serif; }
 .knop { margin: 14px 6px 0; padding: 10px 22px; border: 0; border-radius: 6px; cursor: pointer; font: 600 1rem system-ui, sans-serif;
@@ -42,28 +59,32 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 .35em; border: 1px sol
 
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; font-family: system-ui, sans-serif; }
 #hud[hidden] { display: none; }
-#stand, #tijd { position: absolute; top: 14px; padding: 6px 14px; border-radius: 8px; background: rgba(40,28,15,.75);
-  border: 2px solid #8a6a45; text-shadow: 0 1px 2px #000; }
-#stand { left: 16px; font-size: 1.1rem; } #stand b { font-size: 2rem; margin-right: 4px; }
-#tijd { right: 16px; font: 600 1.4rem ui-monospace, monospace; }
-#boost { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 20px;
-  background: rgba(60,160,40,.85); color: #fff; font-weight: 700; box-shadow: 0 0 20px var(--gloed); }
-#boost[hidden] { display: none; }
-#kracht { position: absolute; top: 76px; left: 16px; padding: 6px 12px 8px; border-radius: 8px; background: rgba(40,28,15,.75);
-  border: 2px solid #8a6a45; font-size: .9rem; opacity: .7; }
-#kracht.klaar { opacity: 1; border-color: var(--gloed); box-shadow: 0 0 14px rgba(141,255,106,.5); }
-#kracht .toets { font-size: .7em; margin-left: 2px; }
-#kracht .balk { margin-top: 5px; height: 5px; border-radius: 3px; background: rgba(241,226,191,.25); overflow: hidden; }
-#kracht .balk i { display: block; height: 100%; width: 0; background: var(--gloed); }
-@media (pointer: coarse) { #kracht .toets { display: none; } }
-#naastweg { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 20px;
-  background: rgba(160,54,42,.85); color: #fff; font-weight: 600; white-space: nowrap; }
-#naastweg[hidden] { display: none; }
-#voortgang { position: absolute; left: 50%; bottom: 18px; width: min(520px, calc(100% - 32px)); height: 22px; transform: translateX(-50%); }
+#tijd { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 8px;
+  background: rgba(40,28,15,.75); border: 2px solid #8a6a45; text-shadow: 0 1px 2px #000; font: 600 1rem ui-monospace, monospace; }
+#spelers { position: absolute; inset: 0; }
+.spelerhud { position: absolute; overflow: hidden; outline: 2px solid rgba(20,14,8,.9); }
+.spelerhud .stand { position: absolute; top: 10px; left: 12px; padding: 4px 12px; border-radius: 8px; background: rgba(40,28,15,.75);
+  border: 2px solid #8a6a45; font-size: 1rem; text-shadow: 0 1px 2px #000; }
+.spelerhud .stand b { font-size: 1.8rem; margin-right: 4px; }
+.spelerhud .stand em { margin-left: 8px; padding: 1px 7px; border-radius: 10px; font-style: normal; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
+.spelerhud .kracht { position: absolute; top: 70px; left: 12px; padding: 5px 10px 7px; border-radius: 8px; background: rgba(40,28,15,.75);
+  border: 2px solid #8a6a45; font-size: .85rem; opacity: .7; min-width: 130px; }
+.spelerhud .kracht.klaar { opacity: 1; border-color: var(--gloed); box-shadow: 0 0 14px rgba(141,255,106,.5); }
+.spelerhud .balk { margin-top: 5px; height: 5px; border-radius: 3px; background: rgba(241,226,191,.25); overflow: hidden; }
+.spelerhud .balk i { display: block; height: 100%; width: 0; background: var(--gloed); }
+.spelerhud .melding { position: absolute; top: 14%; left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 20px;
+  color: #fff; font-weight: 700; white-space: nowrap; box-shadow: 0 0 16px rgba(0,0,0,.35); }
+.spelerhud .melding[hidden], .spelerhud .naastweg[hidden] { display: none; }
+.spelerhud .naastweg { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 20px;
+  background: rgba(160,54,42,.85); color: #fff; font-weight: 600; white-space: nowrap; font-size: .9rem; }
+.spelerhud .verf { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
+.spelerhud .verf i { position: absolute; border-radius: 50%; filter: blur(2px); transform: translate(-25%, -25%); }
+#voortgang { position: absolute; left: 50%; bottom: 14px; width: min(520px, calc(100% - 32px)); height: 22px; transform: translateX(-50%); }
 #voortgang .baan { position: absolute; left: 0; right: 18px; top: 9px; height: 5px; border-radius: 3px; background: rgba(241,226,191,.55); }
 #voortgang .vlag { position: absolute; right: -4px; top: -2px; }
 .stip { position: absolute; top: 3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid #fff; }
-#stip-speler { z-index: 2; box-shadow: 0 0 8px #fff; }
+.stip.mens { z-index: 2; width: 20px; height: 20px; top: 1px; margin-left: -10px; box-shadow: 0 0 8px #fff; font: 700 .7rem/16px system-ui, sans-serif; text-align: center; color: #fff; text-shadow: 0 1px 2px #000; }
+#stippen { position: absolute; inset: 0 18px 0 0; }
 
 #stuk { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none; padding: 8px 26px;
   background: linear-gradient(#c9a777, #a7814f); color: var(--inkt); border: 4px solid var(--hout); border-radius: 4px;
@@ -96,7 +117,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 .35em; border: 1px sol
 .radio.dicht .radio-kop span { transform: rotate(180deg); }
 
 @media (max-width: 520px) {
-  #keuze { grid-template-columns: 1fr 1fr; gap: 8px; }
+  #keuze { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .racer small { display: none; }
   .uitleg { font-size: .75rem; }
 }
