@@ -20,7 +20,7 @@ const KLEUR = {
   sokkel: 0xb9b4a9,
   park: 0xc6d6b1,
   water: 0xa6c2d2,
-  plein: 0xd8d4cb,
+  plein: 0xd2ccbf,
   voetpad: 0xd0ccc3,
   straat: 0xbcb8af,
   hoofdstraat: 0xa9a59c,
@@ -311,6 +311,12 @@ function bouwVlakken(features) {
     if (eigenNormalen) { g = geo.index ? geo.toNonIndexed() : geo; g.deleteAttribute('uv'); }
     else {
       g = alleenPositie(geo);
+      // Elke vlakke driehoek moet naar boven kijken (tegen de klok in, van boven gezien).
+      const a = g.attributes.position.array;
+      for (let i = 0; i < a.length; i += 9) {
+        const ux = a[i + 3] - a[i], uz = a[i + 5] - a[i + 2], vx = a[i + 6] - a[i], vz = a[i + 8] - a[i + 2];
+        if (uz * vx - ux * vz < 0) for (let k = 0; k < 3; k++) { const t = a[i + 3 + k]; a[i + 3 + k] = a[i + 6 + k]; a[i + 6 + k] = t; }
+      }
       const n = new Float32Array(g.attributes.position.count * 3);
       for (let i = 1; i < n.length; i += 3) n[i] = 1;
       g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
@@ -497,13 +503,13 @@ function maakPlekken(features) {
   const stadhuis = zoekNaam(features, /stadhuis/i, p => p.building || p['building:part']) || gm;
   const om = zoekNaam(features, /^Oude Markt$/i, p => p.highway) || vast([50.87765, 4.69990]);
   const xz = ([x, n], y = 0) => [x, y, -n];
-  // Grote Markt: vanop de markt, schuin omhoog naar het Stadhuis
-  let richting = [stadhuis[0] - gm[0], stadhuis[1] - gm[1]];
-  if (Math.hypot(...richting) < 5) richting = [-1, 0.3]; // geen Stadhuis gevonden: kijk naar het westen
-  const l = Math.hypot(...richting);
-  const oogGM = [gm[0] - richting[0] / l * 70, gm[1] - richting[1] / l * 70];
-  plekken.grotemarkt = { oog: xz(oogGM, 22), doel: xz([gm[0] + richting[0] / l * 30, gm[1] + richting[1] / l * 30], 10) };
-  plekken.oudemarkt = { oog: xz([om[0] + 55, om[1] - 60], 28), doel: xz(om, 3) };
+  // Grote Markt: vanuit het oosten boven de markt, met het Stadhuis en de Sint-Pieterskerk
+  // links en rechts in beeld.
+  const kerk = zoekNaam(features, /sint-pieterskerk/i, p => p.building || p['building:part']) || gm;
+  const midden = [(stadhuis[0] + kerk[0] + gm[0]) / 3, (stadhuis[1] + kerk[1] + gm[1]) / 3];
+  plekken.grotemarkt = { oog: xz([midden[0] + 130, midden[1] - 30], 70), doel: xz(midden, 5) };
+  // Oude Markt: schuin van boven vanuit het zuidoosten.
+  plekken.oudemarkt = { oog: xz([om[0] + 70, om[1] - 90], 80), doel: xz(om, 0) };
   plekken.vogel = { oog: [-260, 330, 360], doel: [0, 0, 0] };
 }
 
@@ -540,12 +546,14 @@ async function start() {
   scene.add(randen);
 
   const vl = bouwVlakken(features);
-  const vlakken = new THREE.Mesh(vl.geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  const vlakken = new THREE.Mesh(vl.geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
   vlakken.receiveShadow = true;
   scene.add(vlakken);
 
   maakPlekken(features);
-  gaNaar(param.get('kijk') || 'vogel');
+  const k = (param.get('kijk') || '').split(',').map(Number);
+  if (k.length === 6 && k.every(Number.isFinite)) plekken.vrij = { oog: k.slice(0, 3), doel: k.slice(3) };
+  gaNaar(plekken.vrij ? 'vrij' : param.get('kijk') || 'vogel');
   if (param.get('modus') === 'vliegen') zetModus('vliegen');
 
   const dr = n => n.toLocaleString('nl-BE');
