@@ -1,0 +1,85 @@
+:root {
+  --achter: #eceef0;
+  --paneel: rgba(255, 255, 255, 0.86);
+  --rand: rgba(0, 0, 0, 0.12);
+  --tekst: #24272b;
+  --zacht: #5d636b;
+  --accent: #2f6fd6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paneel: rgba(28, 30, 34, 0.86);
+    --rand: rgba(255, 255, 255, 0.14);
+    --tekst: #eceef0;
+    --zacht: #a7adb5;
+    --accent: #79a7f2;
+  }
+}
+:root[data-theme="dark"] {
+  --paneel: rgba(28, 30, 34, 0.86);
+  --rand: rgba(255, 255, 255, 0.14);
+  --tekst: #eceef0;
+  --zacht: #a7adb5;
+  --accent: #79a7f2;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--achter);
+  color: var(--tekst);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+#doek { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.paneel {
+  position: fixed;
+  background: var(--paneel);
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#laden { top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 14px 20px; }
+#laden.fout { color: #b3261e; }
+
+#balk {
+  top: max(12px, env(safe-area-inset-top)); left: 16px; right: 16px; width: fit-content; max-width: calc(100% - 32px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px;
+}
+#balk strong { padding: 0 6px; }
+.scheiding { width: 1px; align-self: stretch; background: var(--rand); margin: 2px 2px; }
+button {
+  font: inherit; color: var(--tekst); background: transparent;
+  border: 1px solid var(--rand); border-radius: 7px; padding: 5px 10px; cursor: pointer;
+  min-height: 32px;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+#hulp { top: 70px; left: 16px; max-width: min(380px, calc(100% - 32px)); padding: 10px 12px; color: var(--zacht); }
+#hulp > div + div { margin-top: 8px; }
+#hulp b { color: var(--tekst); }
+kbd {
+  font: 12px ui-monospace, monospace; border: 1px solid var(--rand); border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 4px; color: var(--tekst);
+}
+
+#info {
+  left: 16px; bottom: max(12px, env(safe-area-inset-bottom)); padding: 6px 10px;
+  font: 12px/1.45 ui-monospace, monospace; color: var(--zacht);
+}
+
+#bron {
+  position: fixed; right: 0; bottom: 0; padding: 3px 8px;
+  background: var(--paneel); border-top-left-radius: 6px;
+  font-size: 12px; color: var(--zacht);
+}
+#bron a { color: inherit; }
+
+@media (max-width: 560px) {
+  #info { display: none; }
+  #balk { gap: 4px; }
+  button { padding: 4px 8px; }
+}

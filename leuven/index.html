@@ -3,14 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Leuven Maquette</title>
+  <title>Leuven Binnen de Ring</title>
   <link rel="stylesheet" href="stijl.css">
   <script type="importmap">
   {
     "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-      "proj4": "https://cdn.jsdelivr.net/npm/proj4@2.12.1/+esm"
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
     }
   }
   </script>
@@ -18,7 +17,7 @@
 <body>
   <canvas id="doek"></canvas>
 
-  <div id="laden" class="paneel">Maquette laden&hellip;</div>
+  <div id="laden" class="paneel">Stad laden&hellip;</div>
 
   <header id="balk" class="paneel">
     <strong>Leuven</strong>
@@ -26,6 +25,8 @@
     <button data-kijk="vogel">Vogelvlucht</button>
     <button data-kijk="grotemarkt">Grote Markt</button>
     <button data-kijk="oudemarkt">Oude Markt</button>
+    <button data-kijk="ladeuzeplein">Ladeuzeplein</button>
+    <button data-kijk="martelarenplein">Martelarenplein</button>
     <span class="scheiding"></span>
     <button id="modus" title="Wissel tussen ronddraaien en vliegen (F)">Modus: draaien</button>
     <button id="hulp-knop" title="Bediening (H)">?</button>
@@ -43,15 +44,17 @@
       <kbd>Spatie</kbd>/<kbd>E</kbd> omhoog &middot; <kbd>C</kbd> omlaag &middot; <kbd>Shift</kbd> sneller<br>
       Muis slepen: rondkijken
     </div>
-    <div><kbd>F</kbd> modus &middot; <kbd>1 2 3</kbd> standpunten &middot; <kbd>H</kbd> deze hulp</div>
+    <div><kbd>F</kbd> modus &middot; <kbd>1</kbd>&ndash;<kbd>5</kbd> standpunten &middot; <kbd>H</kbd> deze hulp</div>
+    <div>Gebouwhoogtes: nok volgens het Digitaal Hoogtemodel Vlaanderen II (LOD1, zoals 3D GRB).</div>
   </aside>
 
   <div id="info" class="paneel"></div>
 
   <footer id="bron">
     &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>
+    &middot; GRB en DHMV II: <a href="https://www.vlaanderen.be/digitaal-vlaanderen" target="_blank" rel="noopener">Digitaal Vlaanderen</a>
   </footer>
 
-  <script type="module" src="maquette.js"></script>
+  <script type="module" src="stad.js"></script>
 </body>
 </html>

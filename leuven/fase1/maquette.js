@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import proj4 from 'proj4';
-import { GEBIED, LAMBERT72 } from './gebied.js';
+import { GEBIED, LAMBERT72 } from '../gebied.js';
 
 const H = GEBIED.half;
 const param = new URLSearchParams(location.search);
@@ -528,7 +528,7 @@ let statistiek = '';
 // ---------------------------------------------------------------- laden
 async function start() {
   const t0 = performance.now();
-  const antw = await fetch(new URL('data/osm.geojson', import.meta.url));
+  const antw = await fetch(new URL('osm.geojson', import.meta.url));
   if (!antw.ok) throw new Error('data/osm.geojson niet gevonden (' + antw.status + ')');
   const data = await antw.json();
   const features = data.features;

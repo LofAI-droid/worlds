@@ -13,7 +13,7 @@ import proj4 from 'proj4';
 import { GEBIED, LAMBERT72 } from '../gebied.js';
 
 const hier = dirname(fileURLToPath(import.meta.url));
-const UIT = join(hier, '..', 'data', 'osm.geojson');
+const UIT = join(hier, '..', 'fase1', 'osm.geojson');
 const OVERPASS = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
 
 // Het gebied is een vierkant in Lambert 72 rond het middelpunt. We vragen een iets ruimere
