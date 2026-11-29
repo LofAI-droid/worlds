@@ -195,12 +195,23 @@ async function laadTegel(t) {
   t.toestand = 'laden';
   status.bezig++;
   try {
-    const [glbAntw, jsonAntw] = await Promise.all([
-      fetch(new URL(t.naam + '.glb', BASIS)), fetch(new URL(t.naam + '.json', BASIS))]);
-    if (!glbAntw.ok || !jsonAntw.ok) throw new Error('tegel ' + t.naam + ' niet gevonden');
-    const buf = await glbAntw.arrayBuffer();
-    const data = await jsonAntw.json();
-    geladenBytes += buf.byteLength + (+jsonAntw.headers.get('content-length') || 0);
+    let buf, data;
+    if (index.verpakt) {
+      // Eén .json per tegel met de glb als base64 (voor hosts die geen .glb serveren).
+      const antw = await fetch(new URL(t.naam + '.json', BASIS));
+      if (!antw.ok) throw new Error('tegel ' + t.naam + ' niet gevonden');
+      const tekst = await antw.text();
+      geladenBytes += tekst.length;
+      data = JSON.parse(tekst);
+      buf = Uint8Array.from(atob(data.glb), c => c.charCodeAt(0)).buffer;
+    } else {
+      const [glbAntw, jsonAntw] = await Promise.all([
+        fetch(new URL(t.naam + '.glb', BASIS)), fetch(new URL(t.naam + '.json', BASIS))]);
+      if (!glbAntw.ok || !jsonAntw.ok) throw new Error('tegel ' + t.naam + ' niet gevonden');
+      buf = await glbAntw.arrayBuffer();
+      data = await jsonAntw.json();
+      geladenBytes += buf.byteLength + (+jsonAntw.headers.get('content-length') || 0);
+    }
     if (t.toestand !== 'laden') return; // intussen weer te ver
     const gltf = await loader.parseAsync(buf, '');
     const groep = gltf.scene;

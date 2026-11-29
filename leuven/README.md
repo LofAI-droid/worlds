@@ -66,6 +66,7 @@ node haal-grb.mjs      # GRB en DHMV per tegel naar ../bronnen/ (niet in git, ±
 node bepaal-ring.mjs   # ../data/ring.json uit de wegassen van de vesten
 node haal-grb.mjs      # nog eens: haalt nu alleen de tegels binnen de ring (al aanwezig)
 node bouw-tegels.mjs   # ../tegels/*.glb, *.json en index.json
+node verpak-tegels.mjs <map>   # optioneel: één .json per tegel (glb in base64) voor hosts zonder .glb
 ```
 
 Achter een proxy: zet `NODE_USE_ENV_PROXY=1` voor de `node`-commando's die iets ophalen.
