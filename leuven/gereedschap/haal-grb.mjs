@@ -7,6 +7,7 @@
 //   grb/<tegel>.json      GBG, GBA en KNW uit https://geo.api.vlaanderen.be/GRB/wfs
 //   dhmv/<tegel>-DSM.tif  DHMVII_DSM_1m  (oppervlaktemodel, 1 m)
 //   dhmv/<tegel>-DTM.tif  DHMVII_DTM_1m  (terreinmodel, 1 m)
+//   grond/<tegel>.json    WBN (wegbaan), WTZ (watervlak), SBN (spoorbaan), Wegsegment (wegas met straatnaam)
 // Wat er al staat, wordt niet opnieuw opgehaald.
 //
 // Bron: Grootschalig Referentie Bestand Vlaanderen en Digitaal Hoogtemodel Vlaanderen II,
@@ -15,16 +16,30 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import proj4 from 'proj4';
+import { GEBIED, LAMBERT72 } from '../gebied.js';
 import { tegelsBinnenRing, TEGEL, tegelNaam } from './tegels.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const BRON = join(hier, '..', 'bronnen');
 mkdirSync(join(BRON, 'grb'), { recursive: true });
 mkdirSync(join(BRON, 'dhmv'), { recursive: true });
+mkdirSync(join(BRON, 'grond'), { recursive: true });
 
-const ring = JSON.parse(readFileSync(join(hier, '..', 'data', 'ring.json'), 'utf8'));
-const tegels = tegelsBinnenRing(ring.omhulsel);
-console.log(`${tegels.length} tegels van ${TEGEL} m binnen de ring`);
+// Met data/ring.json: de tegels binnen de ring. Zonder: een ruim vak rond het middelpunt
+// (de ring past erin), zodat dit script niet op OSM hoeft te wachten.
+const ringPad = join(hier, '..', 'data', 'ring.json');
+let tegels;
+if (existsSync(ringPad)) {
+  tegels = tegelsBinnenRing(JSON.parse(readFileSync(ringPad, 'utf8')).omhulsel);
+} else {
+  const [E0, N0] = proj4('EPSG:4326', LAMBERT72).forward([GEBIED.lon, GEBIED.lat]);
+  const R = 1700;
+  tegels = [];
+  for (let i = Math.floor((E0 - R) / TEGEL); i <= Math.floor((E0 + R) / TEGEL); i++)
+    for (let j = Math.floor((N0 - R) / TEGEL); j <= Math.floor((N0 + R) / TEGEL); j++) tegels.push({ i, j });
+}
+console.log(`${tegels.length} tegels van ${TEGEL} m`);
 
 const WFS = 'https://geo.api.vlaanderen.be/GRB/wfs';
 const WCS = 'https://geo.api.vlaanderen.be/DHMV/wcs';
@@ -69,6 +84,18 @@ async function doeTegel(t) {
       lagen[laag] = gj.features.map(f => ({ p: f.properties, g: f.geometry }));
     }
     writeFileSync(grbPad, JSON.stringify(lagen));
+  }
+  // Grondlagen voor de textuur: wegvlakken, watervlakken, spoor, en de wegassen (straatnamen).
+  const grondPad = join(BRON, 'grond', naam + '.json');
+  if (!existsSync(grondPad)) {
+    const lagen = {};
+    for (const laag of ['WBN', 'WTZ', 'SBN', 'Wegsegment']) {
+      const url = `${WFS}?service=WFS&version=2.0.0&request=GetFeature&typeNames=GRB:${laag}`
+        + `&bbox=${e0},${n0},${e1},${n1},urn:ogc:def:crs:EPSG::31370&outputFormat=application/json&count=10000`;
+      const gj = JSON.parse((await haal(url, laag + ' ' + naam)).toString());
+      lagen[laag] = gj.features.map(f => ({ p: f.properties, g: f.geometry }));
+    }
+    writeFileSync(grondPad, JSON.stringify(lagen));
   }
   for (const soort of ['DSM', 'DTM']) {
     const pad = join(BRON, 'dhmv', `${naam}-${soort}.tif`);

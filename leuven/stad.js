@@ -20,7 +20,7 @@ const KLEUR = {
   grond: '#e5e2da',
   groen: '#cbdab6', bos: '#b7cca2', sport: '#d2deba', parking: '#d7d4cc',
   water: '#a9c5d6', plein: '#dcd6ca', straatvlak: '#c6c2ba',
-  voetpad: '#d4d0c7', straat: '#bebab1', hoofdstraat: '#aca89f', spoor: '#9d988f',
+  voetpad: '#d4d0c7', straat: '#bebab1', kruispunt: '#bebab1', hoofdstraat: '#aca89f', spoor: '#9d988f',
   rand: 0x6f6d69,
 };
 const TEXTUUR = +(param.get('textuur') || (mobiel ? 512 : 1024));
@@ -37,7 +37,7 @@ const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(KLEUR.lucht);
-scene.fog = new THREE.Fog(KLEUR.lucht, 1400, 4200);
+scene.fog = new THREE.Fog(KLEUR.lucht, 2600, 7500);
 
 const camera = new THREE.PerspectiveCamera(50, 1, 1, 9000);
 
@@ -210,7 +210,7 @@ async function laadTegel(t) {
       if (o.name.startsWith('terrein')) {
         o.material = new THREE.MeshLambertMaterial({ map: tex });
         o.receiveShadow = true;
-        t.terrein = o;
+        t.terreinMesh = o;
       } else if (o.name.startsWith('gebouwen')) {
         o.material = MAT.gebouw;
         o.castShadow = o.receiveShadow = true;
@@ -246,7 +246,7 @@ function ruimOp(t) {
     });
     t.textuur?.dispose();
   }
-  t.groep = t.terrein = t.textuur = null;
+  t.groep = t.terreinMesh = t.textuur = null;
   t.toestand = 'leeg';
 }
 
@@ -282,9 +282,9 @@ function grondHoogte(x, z) {
   const e = x + index.oorsprong.lambert72[0], n = -z + index.oorsprong.lambert72[1];
   const t = tegels.get(`${Math.floor(e / index.tegel)}_${Math.floor(n / index.tegel)}`);
   if (!t) return null;
-  if (t.terrein) {
+  if (t.terreinMesh) {
     omlaag.ray.origin.set(x, 5000, z);
-    const hit = omlaag.intersectObject(t.terrein, false)[0];
+    const hit = omlaag.intersectObject(t.terreinMesh, false)[0];
     if (hit) return hit.point.y;
   }
   return t.terrein_gem;
@@ -309,14 +309,14 @@ function maakPlekken() {
     if (!q) return;
     plekken[naam] = { oog: [q[0] + dx, h, q[1] + dz], doel: [q[0], doelH, q[1]], grond: q[2] };
   };
-  bij('grotemarkt', 150, 85, 40, 8);
+  bij('grotemarkt', 170, 160, 170, 10);
   bij('oudemarkt', 90, 85, 110, 3);
   bij('ladeuzeplein', -120, 80, 110, 5);
   bij('martelarenplein', -150, 90, -60, 5);
   const xs = index.ring.map(q => q[0]), zs = index.ring.map(q => q[1]);
   const mx = (Math.min(...xs) + Math.max(...xs)) / 2, mz = (Math.min(...zs) + Math.max(...zs)) / 2;
   const breed = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
-  plekken.vogel = { oog: [mx - breed * 0.45, breed * 0.75, mz + breed * 0.75], doel: [mx, 0, mz], grond: 30 };
+  plekken.vogel = { oog: [mx - breed * 0.3, breed * 0.5, mz + breed * 0.5], doel: [mx, 0, mz], grond: 30 };
   // knoppen zonder plek verbergen
   document.querySelectorAll('[data-kijk]').forEach(b => { b.hidden = !plekken[b.dataset.kijk]; });
 }
@@ -338,6 +338,11 @@ async function start() {
   index = await antw.json();
   for (const t of index.tegels) tegels.set(t.naam, { ...t, terrein_gem: t.terrein, toestand: 'leeg' });
   maakPlekken();
+  // bronvermelding volgens de gebruikte grondlagen
+  if (index.grond === 'grb') {
+    document.getElementById('bron').innerHTML = 'Gebouwen, wegen, water en hoogtes: GRB en DHMV II, '
+      + '<a href="https://www.vlaanderen.be/digitaal-vlaanderen" target="_blank" rel="noopener">Digitaal Vlaanderen</a>';
+  }
   const k = (param.get('kijk') || '').split(',').map(Number);
   if (k.length === 6 && k.every(Number.isFinite)) plekken.vrij = { oog: k.slice(0, 3), doel: k.slice(3), grond: 0 };
   gaNaar(plekken.vrij ? 'vrij' : plekken[param.get('kijk')] ? param.get('kijk') : 'vogel');

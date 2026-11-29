@@ -27,7 +27,7 @@ import { binnenRing, binnenVeelhoek, tegelNaam, tegelsBinnenRing, TEGEL } from '
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const BRON = join(hier, '..', 'bronnen');
-const UIT = join(hier, '..', 'tegels');
+const UIT = process.env.UIT || join(hier, '..', 'tegels');
 const RASTERSTAP = 5; // m tussen de punten van het terreinraster
 const KLEUREN = {
   gbg: [0.86, 0.85, 0.82], // hoofdgebouw
@@ -39,7 +39,7 @@ const KLEUREN = {
 
 const l72 = proj4('EPSG:4326', LAMBERT72);
 const [E0, N0] = l72.forward([GEBIED.lon, GEBIED.lat]);
-const ring = JSON.parse(readFileSync(join(hier, '..', 'data', 'ring.json'), 'utf8'));
+const ring = JSON.parse(readFileSync(process.env.RING || join(hier, '..', 'data', 'ring.json'), 'utf8'));
 const tegels = tegelsBinnenRing(ring.omhulsel);
 
 // ------------------------------------------------------------------ rasters
@@ -270,16 +270,35 @@ async function schrijfGlb(pad, delen, midden, naam) {
 if (existsSync(UIT)) for (const f of readdirSync(UIT)) rmSync(join(UIT, f));
 mkdirSync(UIT, { recursive: true });
 
-const osm = JSON.parse(readFileSync(join(hier, '..', 'data', 'osm-centrum.geojson'), 'utf8'));
+// Grondlagen: OSM als data/osm-centrum.geojson er is, anders de GRB-lagen uit bronnen/grond
+// (wegbaan, watervlak, spoorbaan).
+const osmPad = process.env.OSM || join(hier, '..', 'data', 'osm-centrum.geojson');
+const GRONDBRON = existsSync(osmPad) && process.env.GROND !== 'grb' ? 'osm' : 'grb';
+const osm = GRONDBRON === 'osm' ? JSON.parse(readFileSync(osmPad, 'utf8')) : { features: [] };
 const { lijnen, vlakken } = osmKlassen(osm.features);
 for (const o of lijnen) o.bb = omhul(o.pts);
 for (const o of vlakken) o.bb = omhul(o.rings[0]);
-console.log(`OSM: ${lijnen.length} lijnen, ${vlakken.length} vlakken; ${tegels.length} tegels`);
+console.log(`Grondlagen uit ${GRONDBRON.toUpperCase()}; ${tegels.length} tegels`);
+
+function grbGrond(naam) {
+  const d = JSON.parse(readFileSync(join(BRON, 'grond', naam + '.json'), 'utf8'));
+  const uit = [];
+  const voeg = (soort, g, orde) => {
+    const ps = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
+    for (const p of ps) uit.push({ soort, orde, rings: p });
+  };
+  for (const o of d.WTZ) voeg('water', o.g, 4);
+  for (const o of d.SBN) voeg('spoor', o.g, 6);
+  for (const o of d.WBN) voeg(o.p.TYPE === 1 ? 'kruispunt' : 'straat', o.g, 8);
+  return uit.sort((a, b) => a.orde - b.orde);
+}
 
 const index = {
   versie: 1,
+  grond: GRONDBRON,
   bron: [
-    '© OpenStreetMap contributors (ODbL)',
+    ...(GRONDBRON === 'osm' ? ['Straten, water en groen: © OpenStreetMap contributors (ODbL)']
+      : ['Wegbaan, watervlak en spoor: GRB, Digitaal Vlaanderen']),
     'Gebouwen: GRB (Grootschalig Referentie Bestand Vlaanderen), Digitaal Vlaanderen',
     'Hoogtes en terrein: Digitaal Hoogtemodel Vlaanderen II (DSM en DTM 1 m), Digitaal Vlaanderen',
   ],
@@ -292,10 +311,26 @@ const index = {
 };
 
 // Standpunten: zwaartepunt van de genoemde pleinen (voetgangersvlak of lijn met die naam).
-const PLEKNAMEN = { grotemarkt: /^Grote Markt$/i, oudemarkt: /^Oude Markt$/i, ladeuzeplein: /^(Mgr\.? )?Ladeuzeplein$/i,
+const PLEKNAMEN = { grotemarkt: /^Grote Markt$/i, oudemarkt: /^Oude Markt$/i, ladeuzeplein: /^(Mgr\.? |Monseigneur )?Ladeuzeplein$/i,
   martelarenplein: /^Martelarenplein$/i };
 const plekken = {};
+if (GRONDBRON === 'grb') {
+  // zwaartepunt van alle wegasvertices met die straatnaam
+  const som = {};
+  for (const t of tegels) {
+    const d = JSON.parse(readFileSync(join(BRON, 'grond', tegelNaam(t) + '.json'), 'utf8'));
+    for (const o of d.Wegsegment) for (const [sleutel, re] of Object.entries(PLEKNAMEN)) {
+      if (![o.p.LSTRNM, o.p.RSTRNM].some(n => n && re.test(n)) || !o.g) continue;
+      const s = som[sleutel] ??= { e: 0, n: 0, k: 0, gezien: new Set() };
+      if (s.gezien.has(o.p.UIDN)) continue;
+      s.gezien.add(o.p.UIDN);
+      for (const [e, n] of o.g.coordinates) { s.e += e; s.n += n; s.k++; }
+    }
+  }
+  for (const [sleutel, s] of Object.entries(som)) plekken[sleutel] = { e: s.e / s.k, n: s.n / s.k };
+}
 for (const [sleutel, re] of Object.entries(PLEKNAMEN)) {
+  if (GRONDBRON === 'grb') break;
   const kand = osm.features.filter(f => f.properties.name && re.test(f.properties.name) && f.properties.highway);
   const vlak = kand.find(f => /Polygon/.test(f.geometry.type));
   const f = vlak || kand[0];
@@ -386,7 +421,7 @@ for (const t of tegels) {
     l: lijnen.filter(o => raakt(o.bb, e0, n0, e1, n1, M + o.breedte))
       .sort((a, b) => a.orde - b.orde)
       .map(o => [o.soort, o.breedte, o.pts.flatMap(([e, n]) => [r1(e - e0), r1(n - n0)])]),
-    v: vlakken.filter(o => raakt(o.bb, e0, n0, e1, n1, M))
+    v: (GRONDBRON === 'grb' ? grbGrond(naam) : vlakken.filter(o => raakt(o.bb, e0, n0, e1, n1, M)))
       .sort((a, b) => a.orde - b.orde)
       .map(o => [o.soort, o.rings.map(r => r.flatMap(([e, n]) => [r1(e - e0), r1(n - n0)]))]),
   };
