@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Leuven Maquette</title>
+  <link rel="stylesheet" href="stijl.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "proj4": "https://cdn.jsdelivr.net/npm/proj4@2.12.1/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="doek"></canvas>
+
+  <div id="laden" class="paneel">Maquette laden&hellip;</div>
+
+  <header id="balk" class="paneel">
+    <strong>Leuven</strong>
+    <span class="scheiding"></span>
+    <button data-kijk="vogel">Vogelvlucht</button>
+    <button data-kijk="grotemarkt">Grote Markt</button>
+    <button data-kijk="oudemarkt">Oude Markt</button>
+    <span class="scheiding"></span>
+    <button id="modus" title="Wissel tussen ronddraaien en vliegen (F)">Modus: draaien</button>
+    <button id="hulp-knop" title="Bediening (H)">?</button>
+  </header>
+
+  <aside id="hulp" class="paneel" hidden>
+    <div data-modus="draaien">
+      <b>Draaien</b><br>
+      Linkermuis slepen: draaien &middot; rechtermuis: schuiven &middot; scrollen: zoomen<br>
+      Telefoon: 1 vinger draaien, 2 vingers zoomen en schuiven
+    </div>
+    <div data-modus="vliegen" hidden>
+      <b>Vliegen</b><br>
+      <kbd>W A S D</kbd> (azerty <kbd>Z Q S D</kbd>) of pijltjes: vliegen<br>
+      <kbd>Spatie</kbd>/<kbd>E</kbd> omhoog &middot; <kbd>C</kbd> omlaag &middot; <kbd>Shift</kbd> sneller<br>
+      Muis slepen: rondkijken
+    </div>
+    <div><kbd>F</kbd> modus &middot; <kbd>1 2 3</kbd> standpunten &middot; <kbd>H</kbd> deze hulp</div>
+  </aside>
+
+  <div id="info" class="paneel"></div>
+
+  <footer id="bron">
+    &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>
+  </footer>
+
+  <script type="module" src="maquette.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "leuven-gereedschap",
+  "private": true,
+  "type": "module",
+  "description": "Haalt de OSM-data voor de Leuven-maquette op",
+  "scripts": { "osm": "node haal-osm.mjs" },
+  "dependencies": {
+    "osmtogeojson": "^3.0.0-beta.5",
+    "proj4": "^2.12.1"
+  }
+}
